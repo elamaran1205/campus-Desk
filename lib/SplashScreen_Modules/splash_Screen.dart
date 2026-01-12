@@ -1,6 +1,6 @@
 import 'dart:async';
+import 'package:academic_project/SplashScreen_Modules/user_type.dart';
 import 'package:academic_project/Utils/myColors.dart';
-import 'package:academic_project/home_Page_Modules/home_page.dart';
 import 'package:flutter/material.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -18,7 +18,7 @@ class _SplashScreenState extends State<SplashScreen> {
     Timer(const Duration(seconds: 4), () {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const HomePage()),
+        MaterialPageRoute(builder: (_) => const UserType()),
       );
     });
   }
@@ -26,6 +26,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: MyColors.background,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

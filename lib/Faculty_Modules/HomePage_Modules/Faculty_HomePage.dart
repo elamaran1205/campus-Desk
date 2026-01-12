@@ -1,21 +1,20 @@
-import 'package:academic_project/Lab_Manuals/labManual_homePage.dart';
-import 'package:academic_project/Lost_and_Found/lost_and_found_homePage.dart';
-import 'package:academic_project/Subject_Materials/subjectMaterial_homePage.dart';
+import 'package:academic_project/Faculty_Modules/Add_LabManual/Add_LabManual_HomePage.dart';
+import 'package:academic_project/Faculty_Modules/Add_SubjectMaterial/Add_SubjectMaterial_HomePage.dart';
+import 'package:academic_project/Student_Modules/home_Page_Modules/homePage_drawer.dart';
 import 'package:academic_project/Utils/myColors.dart';
-import 'package:academic_project/home_Page_Modules/Subject_model.dart';
-import 'package:academic_project/home_Page_Modules/homePage_drawer.dart';
-import 'package:academic_project/home_Page_Modules/subject_Container.dart';
+import 'package:academic_project/Student_Modules/home_Page_Modules/Subject_model.dart';
+import 'package:academic_project/Student_Modules/home_Page_Modules/subject_Container.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class FacultyHomepage extends StatefulWidget {
+  const FacultyHomepage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<FacultyHomepage> createState() => _FacultyHomepageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _FacultyHomepageState extends State<FacultyHomepage> {
   late List<Subject> allSubjects;
   late List<Subject> filteredSubjects;
 
@@ -26,15 +25,15 @@ class _HomePageState extends State<HomePage> {
     allSubjects = [
       Subject(
         title: "Lab Manuals",
-        subtitle: "Programs & Experiments",
+        subtitle: "Add Programs & Experiments",
         imagePath: "assets/Scard/lab.png",
-        info: "All lab programs with code",
+        info: "Kindly add files in PDF format",
         gradient: const LinearGradient(
           colors: [Color(0xFF56CCF2), Color(0xFF2F80ED)],
         ),
         ontap: () {
           Get.to(
-            () => LabmanualHomepage(
+            () => AddLabmanualHomepage(
               gradient: LinearGradient(
                 colors: [Color(0xFF56CCF2), Color(0xFF2F80ED)],
               ),
@@ -44,15 +43,15 @@ class _HomePageState extends State<HomePage> {
       ),
       Subject(
         title: "Subject Materials / Notes",
-        subtitle: "Notes & Study Resources",
+        subtitle: "Add Notes & Study Resources",
         imagePath: "assets/Scard/sub.png",
-        info: "PDF notes for all subjects",
+        info: "Kindly add files in PDF format",
         gradient: const LinearGradient(
           colors: [Color.fromARGB(255, 249, 163, 87), Color(0xFFF2C94C)],
         ),
         ontap: () {
           Get.to(
-            () => SubjectMaterialsPage(
+            () => AddSubjectMaterialHomePage(
               gradient: LinearGradient(
                 colors: [Color.fromARGB(255, 249, 163, 87), Color(0xFFF2C94C)],
               ),
@@ -62,9 +61,9 @@ class _HomePageState extends State<HomePage> {
       ),
       Subject(
         title: "Question Papers",
-        subtitle: "Previous Year Papers",
+        subtitle: "Upload any year Question Papers",
         imagePath: "assets/Scard/question.png",
-        info: "",
+        info: "Upload files in Image or Pdf Formats",
         gradient: const LinearGradient(
           colors: [Color(0xFFD7CCC8), Color(0xFFBCAAA4)],
         ),
@@ -72,9 +71,9 @@ class _HomePageState extends State<HomePage> {
       ),
       Subject(
         title: "Circular",
-        subtitle: "College Announcements",
+        subtitle: "Update College Announcements",
         imagePath: "assets/Scard/circular.png",
-        info: "Official Circulars",
+        info: "Official Circulars only.Files can be Image or Pdf",
         gradient: const LinearGradient(
           colors: [Color(0xFFB3E5FC), Color(0xFF81D4FA)],
         ),
@@ -82,9 +81,9 @@ class _HomePageState extends State<HomePage> {
       ),
       Subject(
         title: "New Updates",
-        subtitle: "Latest Updated Information and anouncements",
+        subtitle: "Post Information and anouncements",
         imagePath: "assets/Scard/notice.png",
-        info: "Official updates & notices",
+        info: "Should be in Image format",
         gradient: const LinearGradient(
           colors: [Color(0xFFB3E5FC), Color(0xFF81D4FA)],
         ),
@@ -92,25 +91,15 @@ class _HomePageState extends State<HomePage> {
       ),
       Subject(
         title: "Lost & Find",
-        subtitle: "Find your lost items inside campus",
+        subtitle: "Add a Lost Item",
         imagePath: "assets/Scard/lost.png",
-        info: "Official updates & notices",
+        info: "",
         gradient: const LinearGradient(
           colors: [Color(0xFFEB5757), Color(0xFFB71C1C)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        ontap: () {
-          Get.to(
-            () => LostAndFoundPage(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFEB5757), Color(0xFFB71C1C)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-          );
-        },
+        ontap: () {},
       ),
     ];
 
@@ -137,8 +126,17 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         scrolledUnderElevation: 0,
         backgroundColor: MyColors.background,
+        title: Text(
+          "Faculy Dashboard",
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: MyColors.primary,
+          ),
+        ),
+        centerTitle: true,
       ),
       drawer: homePageDrawer(context),
+
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -154,16 +152,12 @@ class _HomePageState extends State<HomePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Hello,", style: TextStyle(fontSize: 15)),
+                  SizedBox(height: 5),
                   Text(
-                    "Dear Student 👋",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: MyColors.primary,
-                    ),
+                    "Kindly use it with Responsibility and Care",
+                    style: TextStyle(fontSize: 15, color: Colors.grey),
                   ),
-                  SizedBox(height: 10),
+                  SizedBox(height: 5),
 
                   /// Search bar
                   TextField(
