@@ -3,18 +3,18 @@ import 'package:academic_project/Utils/myColors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class AddSubjectMaterialHomePage extends StatefulWidget {
+class AddSubjectmaterialHomepage extends StatefulWidget {
   final Gradient gradient;
 
-  const AddSubjectMaterialHomePage({super.key, required this.gradient});
+  const AddSubjectmaterialHomepage({super.key, required this.gradient});
 
   @override
-  State<AddSubjectMaterialHomePage> createState() =>
-      _AddSubjectMaterialHomePageState();
+  State<AddSubjectmaterialHomepage> createState() =>
+      _AddSubjectmaterialHomepageState();
 }
 
-class _AddSubjectMaterialHomePageState
-    extends State<AddSubjectMaterialHomePage> {
+class _AddSubjectmaterialHomepageState
+    extends State<AddSubjectmaterialHomepage> {
   final _formKey = GlobalKey<FormState>();
   final AddSubjectMaterialController controller = Get.put(
     AddSubjectMaterialController(),
@@ -25,6 +25,7 @@ class _AddSubjectMaterialHomePageState
   final TextEditingController labManualController = TextEditingController();
   final TextEditingController refLinkNameController = TextEditingController();
   final TextEditingController refLinkController = TextEditingController();
+  final TextEditingController subjectCodeController = TextEditingController();
 
   String? selectedDepartment;
   String? selectedSemester;
@@ -45,16 +46,7 @@ class _AddSubjectMaterialHomePageState
     "BCom",
   ];
 
-  final List<String> semesters = [
-    "I",
-    "II",
-    "III",
-    "IV",
-    "V",
-    "VI",
-    "VII",
-    "VIII",
-  ];
+  final List<String> semesters = ["I", "II", "III", "IV", "V", "VI"];
 
   @override
   void dispose() {
@@ -63,27 +55,8 @@ class _AddSubjectMaterialHomePageState
     labManualController.dispose();
     refLinkNameController.dispose();
     refLinkController.dispose();
+    subjectCodeController.dispose();
     super.dispose();
-  }
-
-  void _submitForm() {
-    if (_formKey.currentState!.validate()) {
-      final data = {
-        "staffName": staffNameController.text.trim(),
-        "department": selectedDepartment,
-        "semester": selectedSemester,
-        "year": yearController.text.trim(),
-        "labManualName": labManualController.text.trim(),
-        "referenceName": refLinkNameController.text.trim(),
-        "referenceLink": refLinkController.text.trim(),
-      };
-
-      debugPrint("FORM DATA → $data");
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Lab Manual Submitted")));
-    }
   }
 
   @override
@@ -153,11 +126,16 @@ class _AddSubjectMaterialHomePageState
 
               _buildTextField(
                 controller: labManualController,
-                hint: "Subject Name",
+                hint: "Lab Manual Name",
                 icon: Icons.menu_book,
               ),
               const SizedBox(height: 15),
-
+              _buildTextField(
+                controller: subjectCodeController,
+                hint: "Subject Code",
+                icon: Icons.format_list_numbered_rounded,
+              ),
+              const SizedBox(height: 15),
               _gradientCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,73 +169,89 @@ class _AddSubjectMaterialHomePageState
 
               const SizedBox(height: 20),
 
-              Obx(
-                () => Column(
+              Obx(() {
+                final pdfFile = controller.selectedPdf.value;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Show PDF name if added
+                    if (pdfFile != null)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.grey),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.picture_as_pdf, color: Colors.red),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                pdfFile.path.split('/').last,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    if (pdfFile != null) const SizedBox(height: 10),
+
+                    // Add / Change PDF button
                     OutlinedButton.icon(
                       onPressed: controller.addPdf,
                       icon: const Icon(Icons.picture_as_pdf),
-                      label: const Text("Add PDF"),
+                      label: Text(pdfFile == null ? "Add PDF" : "Change PDF"),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 50),
                       ),
                     ),
-
-                    const SizedBox(height: 10),
-
-                    if (controller.pdfFiles.isNotEmpty)
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: controller.pdfFiles.length,
-                        itemBuilder: (context, index) {
-                          return Card(
-                            child: ListTile(
-                              leading: const Icon(
-                                Icons.picture_as_pdf,
-                                color: Colors.red,
-                              ),
-                              title: Text(
-                                controller.pdfNames[index],
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              trailing: IconButton(
-                                icon: const Icon(
-                                  Icons.close,
-                                  color: Colors.red,
-                                ),
-                                onPressed: () => controller.removePdf(index),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
                   ],
-                ),
-              ),
+                );
+              }),
 
               const SizedBox(height: 25),
 
-              Container(
-                width: double.infinity,
-                height: 50,
-                decoration: BoxDecoration(
-                  gradient: widget.gradient,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: ElevatedButton(
-                  onPressed: _submitForm,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
+              Obx(
+                () => Container(
+                  width: double.infinity,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    gradient: widget.gradient,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text(
-                    "Upload",
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        controller.uploadSubjectMaterial(
+                          staffName: staffNameController.text.trim(),
+                          department: selectedDepartment!,
+                          semester: selectedSemester!,
+                          year: yearController.text.trim(),
+                          subjectMaterialName: labManualController.text.trim(),
+                          subjectCode: subjectCodeController.text.trim(),
+                          refrenceLinkName: refLinkNameController.text.trim(),
+                          referenceLink: refLinkController.text.trim(),
+                        );
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
                     ),
+                    child: controller.isUploading.value
+                        ? LinearProgressIndicator(color: Colors.white)
+                        : Text(
+                            "Upload",
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                   ),
                 ),
               ),

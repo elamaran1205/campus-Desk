@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "73164159640",
+    "project_id": "campusdesk-3ad42",
+    "storage_bucket": "campusdesk-3ad42.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:73164159640:android:1af969dad18d05bbad6eed",
+        "android_client_info": {
+          "package_name": "com.example.academic_project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBMeRAWSRIeS-y2G28uI4UVFj_ZiTqO3sU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

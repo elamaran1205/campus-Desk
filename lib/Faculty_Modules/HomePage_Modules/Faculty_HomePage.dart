@@ -1,4 +1,5 @@
 import 'package:academic_project/Faculty_Modules/Add_LabManual/Add_LabManual_HomePage.dart';
+import 'package:academic_project/Faculty_Modules/Add_QustionPaper_Modules/Add_QuestionPaper_HomePage.dart';
 import 'package:academic_project/Faculty_Modules/Add_SubjectMaterial/Add_SubjectMaterial_HomePage.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/homePage_drawer.dart';
 import 'package:academic_project/Utils/myColors.dart';
@@ -51,7 +52,7 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
         ),
         ontap: () {
           Get.to(
-            () => AddSubjectMaterialHomePage(
+            () => AddSubjectmaterialHomepage(
               gradient: LinearGradient(
                 colors: [Color.fromARGB(255, 249, 163, 87), Color(0xFFF2C94C)],
               ),
@@ -67,7 +68,15 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
         gradient: const LinearGradient(
           colors: [Color(0xFFD7CCC8), Color(0xFFBCAAA4)],
         ),
-        ontap: () {},
+        ontap: () {
+          Get.to(
+            () => AddQuestionPaperHomePage(
+              gradient: LinearGradient(
+                colors: [Color(0xFFD7CCC8), Color(0xFFBCAAA4)],
+              ),
+            ),
+          );
+        },
       ),
       Subject(
         title: "Circular",
