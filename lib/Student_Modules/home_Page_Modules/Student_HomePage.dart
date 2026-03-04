@@ -52,7 +52,7 @@ class _StudentHomepageState extends State<StudentHomepage> {
         ),
         ontap: () {
           Get.to(
-            () => SubjectMaterialsPage(
+            () => SubjectMaterialHomePage(
               gradient: LinearGradient(
                 colors: [Color.fromARGB(255, 249, 163, 87), Color(0xFFF2C94C)],
               ),
@@ -197,7 +197,7 @@ class _StudentHomepageState extends State<StudentHomepage> {
                   crossAxisCount: 2,
                   crossAxisSpacing: 15,
                   mainAxisSpacing: 20,
-                  childAspectRatio: 0.90,
+                  childAspectRatio: 0.80,
                 ),
                 itemCount: filteredSubjects.length,
                 itemBuilder: (context, index) {

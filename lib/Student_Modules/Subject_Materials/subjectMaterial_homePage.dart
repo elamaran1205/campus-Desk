@@ -1,80 +1,38 @@
+import 'package:academic_project/Student_Modules/Subject_Materials/Controller_SubjectMaterial.dart';
+import 'package:academic_project/Student_Modules/Subject_Materials/Detail_SubjectMaterial.dart';
+import 'package:academic_project/Student_Modules/Subject_Materials/Model_SubjectMaterial.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-class SubjectMaterialsPage extends StatefulWidget {
+class SubjectMaterialHomePage extends StatelessWidget {
   final Gradient gradient;
-  const SubjectMaterialsPage({super.key, required this.gradient});
+  SubjectMaterialHomePage({super.key, required this.gradient});
 
-  @override
-  State<SubjectMaterialsPage> createState() => _SubjectMaterialsPageState();
-}
+  final ControllerSubjectmaterial controller = Get.put(
+    ControllerSubjectmaterial(),
+  );
 
-class _SubjectMaterialsPageState extends State<SubjectMaterialsPage> {
-  String selectedSemester = "All";
-  String selectedDepartment = "All";
-
-  final List<String> semesters = [
+  final List<String> years = [
     "All",
-    "Sem 1",
-    "Sem 2",
-    "Sem 3",
-    "Sem 4",
-    "Sem 5",
-    "Sem 6",
+    for (int y = 2018; y <= DateTime.now().year; y++) y.toString(),
   ];
 
   final List<String> departments = [
     "All",
-    "BCA",
-    "BSc CS",
+    "Tamil",
+    "English",
+    "History",
+    "Economics",
+    "Commerce",
+    "Business Administration",
+    "Mathematics",
+    "Physics",
+    "Chemistry",
+    "Computer Science",
+    "Computer Applications",
+    "BBA",
     "BCom",
-    "BA English",
-    "BA Tamil",
-  ];
-
-  final List<Map<String, String>> subjects = [
-    {
-      "name": "DSC III - Python Programming",
-      "department": "BCA",
-      "semester": "Sem 3",
-      "year": "2024",
-    },
-    {
-      "name": "Data Structures",
-      "department": "BSc CS",
-      "semester": "Sem 4",
-      "year": "2024",
-    },
-    {
-      "name": "Operating Systems",
-      "department": "BCA",
-      "semester": "Sem 5",
-      "year": "2024",
-    },
-    {
-      "name": "Java Programming",
-      "department": "BCom",
-      "semester": "Sem 3",
-      "year": "2023",
-    },
-    {
-      "name": "Web Development",
-      "department": "BCA",
-      "semester": "Sem 6",
-      "year": "2024",
-    },
-    {
-      "name": "Computer Network",
-      "department": "BCA",
-      "semester": "Sem 2",
-      "year": "2018",
-    },
-    {
-      "name": "Cloud Computing - Elective",
-      "department": "BCA",
-      "semester": "Sem 2",
-      "year": "2025",
-    },
   ];
 
   @override
@@ -82,14 +40,10 @@ class _SubjectMaterialsPageState extends State<SubjectMaterialsPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(gradient: widget.gradient),
-        ),
+        flexibleSpace: Container(decoration: BoxDecoration(gradient: gradient)),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pop(context);
-          },
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
           color: MyColors.background,
         ),
         title: Text(
@@ -105,10 +59,14 @@ class _SubjectMaterialsPageState extends State<SubjectMaterialsPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // 🔍 Search bar
+            /// 🔍 SEARCH
             TextField(
+              onChanged: (value) {
+                controller.searchQuery.value = value;
+                controller.applyFilters();
+              },
               decoration: InputDecoration(
-                hintText: "Search subject",
+                hintText: "Search Subject Materials",
                 prefixIcon: const Icon(Icons.search),
                 isDense: true,
                 border: OutlineInputBorder(
@@ -119,46 +77,69 @@ class _SubjectMaterialsPageState extends State<SubjectMaterialsPage> {
 
             const SizedBox(height: 12),
 
-            // 🎓 Filters
+            /// 🎓 FILTERS
             Row(
               children: [
                 Expanded(
-                  child: DropdownButtonFormField<String>(
-                    value: selectedSemester,
-                    items: semesters
-                        .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                        .toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedSemester = value!;
-                      });
-                    },
-                    decoration: InputDecoration(
-                      labelText: "Semester",
-                      isDense: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  child: Obx(
+                    () => DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      value: controller.selectedYear.value,
+                      items: years
+                          .map(
+                            (y) => DropdownMenuItem(
+                              value: y,
+                              child: Text(
+                                y,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        controller.selectedYear.value = value!;
+                        controller.applyFilters();
+                      },
+                      decoration: InputDecoration(
+                        labelText: "Year",
+                        isDense: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
                   ),
                 ),
+
                 const SizedBox(width: 10),
                 Expanded(
-                  child: DropdownButtonFormField<String>(
-                    value: selectedDepartment,
-                    items: departments
-                        .map((d) => DropdownMenuItem(value: d, child: Text(d)))
-                        .toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedDepartment = value!;
-                      });
-                    },
-                    decoration: InputDecoration(
-                      labelText: "Department",
-                      isDense: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  child: Obx(
+                    () => DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      value: controller.selectedDepartment.value,
+                      items: departments
+                          .map(
+                            (d) => DropdownMenuItem(
+                              value: d,
+                              child: Text(
+                                d,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        controller.selectedDepartment.value = value!;
+                        controller.applyFilters();
+                      },
+                      decoration: InputDecoration(
+                        labelText: "Department",
+                        isDense: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
                   ),
@@ -168,94 +149,97 @@ class _SubjectMaterialsPageState extends State<SubjectMaterialsPage> {
 
             const SizedBox(height: 20),
 
-            // subjects
+            /// 📚 LAB MANUAL LIST
             Expanded(
-              child: ListView.builder(
-                itemCount: subjects.length,
-                itemBuilder: (context, index) {
-                  return Container(
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: MyColors.surface1,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () {
-                        // Navigate to materials list
-                      },
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 🔹 Icon bubble
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              gradient: widget.gradient.withOpacity(0.15),
-                              shape: BoxShape.circle,
+              child: Obx(() {
+                if (controller.filteredSubjectMaterials.isEmpty) {
+                  return const Center(child: Text("No Subject Material Added"));
+                }
+
+                return ListView.builder(
+                  itemCount: controller.filteredSubjectMaterials.length,
+                  itemBuilder: (context, index) {
+                    final SubjectMaterialModel manual =
+                        controller.filteredSubjectMaterials[index];
+
+                    return Container(
+                      margin: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: MyColors.surface1,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () {
+                          Get.to(
+                            () => SubjectMaterialDetailPage(
+                              manual: manual,
+                              gradient: gradient,
                             ),
-                            child: ShaderMask(
-                              shaderCallback: (bounds) {
-                                return widget.gradient.createShader(bounds);
-                              },
-                              child: const Icon(
-                                Icons.menu_book,
-                                size: 22,
-                                color: Colors.white,
+                          );
+                        },
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            /// ICON
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                gradient: gradient.withOpacity(0.15),
+                                shape: BoxShape.circle,
+                              ),
+                              child: ShaderMask(
+                                shaderCallback: gradient.createShader,
+                                child: const Icon(
+                                  Icons.menu_book,
+                                  size: 22,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
-                          ),
 
-                          const SizedBox(width: 14),
+                            const SizedBox(width: 14),
 
-                          // 🔹 Content
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Subject name
-                                Text(
-                                  subjects[index]["name"]!,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
+                            /// CONTENT
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    manual.subjectMaterialName,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-
-                                const SizedBox(height: 6),
-
-                                // Meta info row
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 6,
-                                  children: [
-                                    _MetaChip(
-                                      label: subjects[index]["department"]!,
-                                    ),
-                                    _MetaChip(
-                                      label: subjects[index]["semester"]!,
-                                    ),
-                                    _MetaChip(label: subjects[index]["year"]!),
-                                  ],
-                                ),
-                              ],
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    children: [
+                                      _MetaChip(label: manual.department),
+                                      _MetaChip(label: manual.semester),
+                                      _MetaChip(label: manual.year),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
 
-                          const SizedBox(width: 8),
-
-                          const Icon(
-                            Icons.arrow_forward_ios,
-                            size: 14,
-                            color: Colors.grey,
-                          ),
-                        ],
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.arrow_forward_ios,
+                              size: 14,
+                              color: Colors.grey,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
+                    );
+                  },
+                );
+              }),
             ),
           ],
         ),
@@ -264,6 +248,7 @@ class _SubjectMaterialsPageState extends State<SubjectMaterialsPage> {
   }
 }
 
+/// 🔹 META CHIP
 class _MetaChip extends StatelessWidget {
   final String label;
   const _MetaChip({required this.label});
