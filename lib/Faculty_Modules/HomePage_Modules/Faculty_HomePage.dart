@@ -1,6 +1,8 @@
 import 'package:academic_project/Faculty_Modules/Add_LabManual/Add_LabManual_HomePage.dart';
+import 'package:academic_project/Faculty_Modules/Add_Lost_and_Found/Add_LostAndFound_HomePage.dart';
 import 'package:academic_project/Faculty_Modules/Add_QustionPaper_Modules/Add_QuestionPaper_HomePage.dart';
 import 'package:academic_project/Faculty_Modules/Add_SubjectMaterial/Add_SubjectMaterial_HomePage.dart';
+import 'package:academic_project/Faculty_Modules/Add_Circular/Add_Circular_HomePage.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/homePage_drawer.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/Subject_model.dart';
@@ -86,17 +88,15 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
         gradient: const LinearGradient(
           colors: [Color(0xFFB3E5FC), Color(0xFF81D4FA)],
         ),
-        ontap: () {},
-      ),
-      Subject(
-        title: "New Updates",
-        subtitle: "Post Information and anouncements",
-        imagePath: "assets/Scard/notice.png",
-        info: "Should be in Image format",
-        gradient: const LinearGradient(
-          colors: [Color(0xFFB3E5FC), Color(0xFF81D4FA)],
-        ),
-        ontap: () {},
+        ontap: () {
+          Get.to(
+            () => AddCircularHomePage(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFB3E5FC), Color(0xFF81D4FA)],
+              ),
+            ),
+          );
+        },
       ),
       Subject(
         title: "Lost & Find",
@@ -108,7 +108,17 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        ontap: () {},
+        ontap: () {
+          Get.to(
+            () => AddLostAndFoundHomePage(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFEB5757), Color(0xFFB71C1C)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          );
+        },
       ),
     ];
 

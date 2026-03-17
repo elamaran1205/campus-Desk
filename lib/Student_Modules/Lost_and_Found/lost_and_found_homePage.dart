@@ -1,10 +1,18 @@
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import 'package:academic_project/Student_Modules/Lost_and_Found/Controller_LostAndFound.dart';
+import 'package:academic_project/Student_Modules/Lost_and_Found/Model_LostAndFound.dart';
 
 class LostAndFoundPage extends StatelessWidget {
   final Gradient gradient;
 
-  const LostAndFoundPage({super.key, required this.gradient});
+  LostAndFoundPage({super.key, required this.gradient});
+
+  final ControllerLostAndFound controller = Get.put(
+    ControllerLostAndFound(),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -23,30 +31,26 @@ class LostAndFoundPage extends StatelessWidget {
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: ListView(
-          children: [
-            _LostFoundCard(
-              gradient: gradient,
-              type: "Lost",
-              itemName: "Sonata Watch",
-              description:
-                  "Black colour watch with a blue mark on the backside panel.",
+        child: Obx(() {
+          if (controller.isLoading.value) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (controller.allPosts.isEmpty) {
+            return const Center(child: Text("No Lost & Found Posts"));
+          }
+
+          return RefreshIndicator(
+            onRefresh: controller.fetchPosts,
+            child: ListView.builder(
+              itemCount: controller.allPosts.length,
+              itemBuilder: (context, index) {
+                final LostAndFoundModel post = controller.allPosts[index];
+                return _LostFoundCard(gradient: gradient, post: post);
+              },
             ),
-            _LostFoundCard(
-              gradient: gradient,
-              type: "Found",
-              itemName: "College ID Card",
-              description: "Found near library entrance. Name: Arun Kumar.",
-            ),
-            _LostFoundCard(
-              gradient: gradient,
-              type: "Lost",
-              itemName: "Black Backpack",
-              description:
-                  "Medium size backpack with laptop inside. Lost near canteen.",
-            ),
-          ],
-        ),
+          );
+        }),
       ),
     );
   }
@@ -54,21 +58,15 @@ class LostAndFoundPage extends StatelessWidget {
 
 class _LostFoundCard extends StatelessWidget {
   final Gradient gradient;
-  final String type;
-  final String itemName;
-  final String description;
+  final LostAndFoundModel post;
 
   const _LostFoundCard({
     required this.gradient,
-    required this.type,
-    required this.itemName,
-    required this.description,
+    required this.post,
   });
 
   @override
   Widget build(BuildContext context) {
-    final bool isLost = type == "Lost";
-
     return Container(
       margin: const EdgeInsets.only(bottom: 22),
       decoration: BoxDecoration(
@@ -89,38 +87,15 @@ class _LostFoundCard extends StatelessWidget {
                     gradient: gradient,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    isLost ? Icons.report_problem : Icons.check_circle,
-                    color: Colors.white,
-                  ),
+                  child: const Icon(Icons.campaign, color: Colors.white),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    itemName,
+                    post.staffName,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isLost
-                        ? Colors.red.withOpacity(0.15)
-                        : Colors.green.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    type,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: isLost ? Colors.red : Colors.green,
                     ),
                   ),
                 ),
@@ -129,12 +104,46 @@ class _LostFoundCard extends StatelessWidget {
           ),
 
           // 🔹 Big image area (Insta-style)
-          Container(
-            height: 220,
-            width: double.infinity,
-            decoration: BoxDecoration(gradient: gradient.withOpacity(0.18)),
-            child: const Center(
-              child: Icon(Icons.image, size: 60, color: Colors.white70),
+          ClipRRect(
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(0),
+              topRight: Radius.circular(0),
+            ),
+            child: AspectRatio(
+              aspectRatio: 1 / 1,
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: gradient.withOpacity(0.12),
+                ),
+                child: post.imageUrl.trim().isEmpty
+                    ? const Center(
+                        child: Icon(
+                          Icons.image_not_supported_outlined,
+                          size: 54,
+                          color: Colors.white70,
+                        ),
+                      )
+                    : Image.network(
+                        post.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Center(
+                            child: Icon(
+                              Icons.broken_image_outlined,
+                              size: 54,
+                              color: Colors.white70,
+                            ),
+                          );
+                        },
+                        loadingBuilder: (context, child, loadingProgress) {
+                          if (loadingProgress == null) return child;
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        },
+                      ),
+              ),
             ),
           ),
 
@@ -145,7 +154,7 @@ class _LostFoundCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  description,
+                  post.description,
                   style: const TextStyle(fontSize: 14, color: Colors.black87),
                 ),
 
@@ -160,13 +169,17 @@ class _LostFoundCard extends StatelessWidget {
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Icon(Icons.location_on, size: 18, color: Colors.grey),
-                      SizedBox(width: 8),
+                    children: [
+                      const Icon(
+                        Icons.location_on,
+                        size: 18,
+                        color: Colors.grey,
+                      ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          "Reporting Area:\nBCA Department, A Block, Third Floor",
-                          style: TextStyle(
+                          "Report Centre:\n${post.reportCentre}",
+                          style: const TextStyle(
                             fontSize: 13,
                             color: Colors.black54,
                             height: 1.4,

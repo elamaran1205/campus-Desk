@@ -1,5 +1,5 @@
-import 'package:academic_project/Faculty_Modules/HomePage_Modules/Faculty_HomePage.dart';
-import 'package:academic_project/Student_Modules/home_Page_Modules/Student_HomePage.dart';
+import 'package:academic_project/SplashScreen_Modules/faculty_login_page.dart';
+import 'package:academic_project/SplashScreen_Modules/student_login_page.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -19,80 +19,222 @@ class _UserTypeState extends State<UserType> {
 
   @override
   Widget build(BuildContext context) {
+    // Neutral background theme for selector page
+    final gradient = const LinearGradient(
+      colors: [Color(0xFF1E3C72), Color(0xFF2A5298)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+
+    // Role themes (only for this page)
+    final facultyGradient = const LinearGradient(
+      colors: [Color(0xFF283593), Color(0xFF5C6BC0)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+    final studentGradient = const LinearGradient(
+      colors: [Color(0xFFEF6C00), Color(0xFFFFA726)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+
     return Scaffold(
       backgroundColor: MyColors.background,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(height: 40),
-            Icon(Icons.school, size: 80, color: MyColors.primary),
-            Text(
-              "Campus Desk",
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: MyColors.primary,
-              ),
-            ),
-            SizedBox(height: 100),
-            Text(
-              "Select who you are",
-              style: TextStyle(fontSize: 18, color: Colors.grey),
-            ),
-
-            SizedBox(height: 10),
-
-            InkWell(
-              onTap: () {
-                Get.to(() => FacultyHomepage());
-              },
-              child: Container(
-                height: 50,
-                width: 270,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: MyColors.primary,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Container(decoration: BoxDecoration(gradient: gradient)),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.all(16),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const Icon(
+                                  Icons.school,
+                                  size: 84,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(height: 10),
+                                const Text(
+                                  "Campus Desk",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 30,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  "Choose your role to continue",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.white.withOpacity(0.90),
+                                  ),
+                                ),
+                                const SizedBox(height: 26),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _RoleBox(
+                                        title: "Faculty",
+                                        subtitle: "Upload & manage",
+                                        icon: Icons.badge_outlined,
+                                        gradient: facultyGradient,
+                                        onTap: () {
+                                          Get.to(
+                                            () => const FacultyLoginPage(),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: _RoleBox(
+                                        title: "Student",
+                                        subtitle: "Access resources",
+                                        icon: Icons.school_outlined,
+                                        gradient: studentGradient,
+                                        onTap: () {
+                                          Get.to(
+                                            () => const StudentLoginPage(),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-                child: Center(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: Text(
-                    "Faculty",
+                    "Powered by Campus Desk",
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontSize: 20,
+                      color: Colors.white.withOpacity(0.85),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-            SizedBox(height: 10),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-            InkWell(
-              onTap: () {
-                Get.to(() => StudentHomepage());
-              },
-              child: Container(
-                height: 50,
-                width: 270,
+class _RoleBox extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Gradient gradient;
+  final VoidCallback onTap;
+
+  const _RoleBox({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.gradient,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: gradient,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.12),
+                blurRadius: 18,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: MyColors.background,
-                  border: Border.all(color: MyColors.primary),
+                  color: Colors.white.withOpacity(0.18),
+                  shape: BoxShape.circle,
                 ),
-                child: Center(
-                  child: Text(
-                    "Student",
+                child: Icon(icon, color: Colors.white),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white.withOpacity(0.90),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Text(
+                    "Continue",
                     style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: MyColors.primary,
-                      fontSize: 20,
+                      color: Colors.white.withOpacity(0.95),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
                     ),
                   ),
-                ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.arrow_forward,
+                    size: 16,
+                    color: Colors.white.withOpacity(0.95),
+                  ),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

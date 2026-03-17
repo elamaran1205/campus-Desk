@@ -1,6 +1,8 @@
 import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_homePage.dart';
 import 'package:academic_project/Student_Modules/Lost_and_Found/lost_and_found_homePage.dart';
+import 'package:academic_project/Student_Modules/Question_Papers/QuestionPaper_homePage.dart';
 import 'package:academic_project/Student_Modules/Subject_Materials/subjectMaterial_homePage.dart';
+import 'package:academic_project/Student_Modules/Circulars/Circulars_homePage.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/homePage_drawer.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/Subject_model.dart';
@@ -68,7 +70,15 @@ class _StudentHomepageState extends State<StudentHomepage> {
         gradient: const LinearGradient(
           colors: [Color(0xFFD7CCC8), Color(0xFFBCAAA4)],
         ),
-        ontap: () {},
+        ontap: () {
+          Get.to(
+            () => QuestionPaperHomePage(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFD7CCC8), Color(0xFFBCAAA4)],
+              ),
+            ),
+          );
+        },
       ),
       Subject(
         title: "Circular",
@@ -78,17 +88,15 @@ class _StudentHomepageState extends State<StudentHomepage> {
         gradient: const LinearGradient(
           colors: [Color(0xFFB3E5FC), Color(0xFF81D4FA)],
         ),
-        ontap: () {},
-      ),
-      Subject(
-        title: "New Updates",
-        subtitle: "Latest Updated Information and anouncements",
-        imagePath: "assets/Scard/notice.png",
-        info: "Official updates & notices",
-        gradient: const LinearGradient(
-          colors: [Color(0xFFB3E5FC), Color(0xFF81D4FA)],
-        ),
-        ontap: () {},
+        ontap: () {
+          Get.to(
+            () => CircularsHomePage(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFB3E5FC), Color(0xFF81D4FA)],
+              ),
+            ),
+          );
+        },
       ),
       Subject(
         title: "Lost & Find",
