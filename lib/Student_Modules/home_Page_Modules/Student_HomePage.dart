@@ -5,6 +5,8 @@ import 'package:academic_project/Student_Modules/Subject_Materials/subjectMateri
 import 'package:academic_project/Student_Modules/Circulars/Circulars_homePage.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/homePage_drawer.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/widgets/app_fields.dart';
+import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/Subject_model.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/subject_Container.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +23,11 @@ class _StudentHomepageState extends State<StudentHomepage> {
   late List<Subject> allSubjects;
   late List<Subject> filteredSubjects;
 
+  static const LinearGradient appBarColor = LinearGradient(
+    colors: [Color(0xFFEF6C00), Color(0xFFFFA726)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
   @override
   void initState() {
     super.initState();
@@ -144,54 +151,68 @@ class _StudentHomepageState extends State<StudentHomepage> {
 
       appBar: AppBar(
         scrolledUnderElevation: 0,
-        backgroundColor: MyColors.background,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        flexibleSpace: SizedBox.expand(
+          child: DecoratedBox(decoration: BoxDecoration(gradient: appBarColor)),
+        ),
+        leading: Builder(
+          builder: (context) => IconButton(
+            tooltip: "Menu",
+            icon: const Icon(Icons.menu_rounded),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
+        titleSpacing: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "Student",
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: MyColors.background),
+            ),
+            Text(
+              "Dashboard",
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: MyColors.background),
+            ),
+          ],
+        ),
       ),
-      drawer: homePageDrawer(context),
+      drawer: studentHomePageDrawer(context),
       body: SingleChildScrollView(
         child: Column(
           children: [
             /// Greeting card
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(15),
-              margin: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                color: MyColors.surface1,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Hello,", style: TextStyle(fontSize: 15)),
-                  Text(
-                    "Dear Student 👋",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: MyColors.primary,
+            SlideFadeIn(
+              delay: const Duration(milliseconds: 40),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                margin: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Find your resources quickly",
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                  ),
-                  SizedBox(height: 10),
-
-                  /// Search bar
-                  TextField(
-                    onChanged: searchSubjects,
-                    onTapOutside: (PointerDownEvent event) {
-                      FocusManager.instance.primaryFocus?.unfocus();
-                    },
-                    decoration: InputDecoration(
-                      hintText: "Search subjects",
-                      prefixIcon: const Icon(Icons.search),
-                      filled: true,
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(15),
-                        borderSide: BorderSide.none,
-                      ),
+                    const SizedBox(height: 10),
+                    AppSearchField(
+                      hintText: "Search modules",
+                      onChanged: searchSubjects,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
 
@@ -203,20 +224,22 @@ class _StudentHomepageState extends State<StudentHomepage> {
                 physics: const NeverScrollableScrollPhysics(),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  crossAxisSpacing: 15,
-                  mainAxisSpacing: 20,
-                  childAspectRatio: 0.80,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 15,
+                  childAspectRatio: 0.89,
                 ),
                 itemCount: filteredSubjects.length,
                 itemBuilder: (context, index) {
                   final subject = filteredSubjects[index];
-                  return SubjectCard(
-                    title: subject.title,
-                    subtitle: subject.subtitle,
-                    imagePath: subject.imagePath,
-                    gradient: subject.gradient,
-
-                    ontap: subject.ontap,
+                  return SlideFadeIn(
+                    delay: Duration(milliseconds: 60 + (index * 35)),
+                    child: SubjectCard(
+                      title: subject.title,
+                      subtitle: subject.subtitle,
+                      imagePath: subject.imagePath,
+                      gradient: subject.gradient,
+                      ontap: subject.ontap,
+                    ),
                   );
                 },
               ),

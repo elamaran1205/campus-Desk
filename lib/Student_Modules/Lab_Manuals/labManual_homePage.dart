@@ -2,6 +2,9 @@ import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_DetailPag
 import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_controller.dart';
 import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_model.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/widgets/app_fields.dart';
+import 'package:academic_project/Utils/widgets/app_states.dart';
+import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -60,91 +63,74 @@ class LabmanualHomepage extends StatelessWidget {
         child: Column(
           children: [
             /// 🔍 SEARCH
-            TextField(
-              onChanged: (value) {
-                controller.searchQuery.value = value;
-                controller.applyFilters();
-              },
-              decoration: InputDecoration(
+            SlideFadeIn(
+              child: AppSearchField(
                 hintText: "Search Lab Manuals",
-                prefixIcon: const Icon(Icons.search),
-                isDense: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                onChanged: (value) {
+                  controller.searchQuery.value = value;
+                  controller.applyFilters();
+                },
               ),
             ),
 
             const SizedBox(height: 12),
 
             /// 🎓 FILTERS
-            Row(
-              children: [
-                Expanded(
-                  child: Obx(
-                    () => DropdownButtonFormField<String>(
-                      isExpanded: true,
-                      value: controller.selectedYear.value,
-                      items: years
-                          .map(
-                            (y) => DropdownMenuItem(
-                              value: y,
-                              child: Text(
-                                y,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        controller.selectedYear.value = value!;
-                        controller.applyFilters();
-                      },
-                      decoration: InputDecoration(
+            SlideFadeIn(
+              delay: const Duration(milliseconds: 60),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Obx(
+                      () => AppDropdownField<String>(
                         labelText: "Year",
-                        isDense: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Obx(
-                    () => DropdownButtonFormField<String>(
-                      isExpanded: true,
-                      value: controller.selectedDepartment.value,
-                      items: departments
-                          .map(
-                            (d) => DropdownMenuItem(
-                              value: d,
-                              child: Text(
-                                d,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                        value: controller.selectedYear.value,
+                        items: years
+                            .map(
+                              (y) => DropdownMenuItem(
+                                value: y,
+                                child: Text(
+                                  y,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        controller.selectedDepartment.value = value!;
-                        controller.applyFilters();
-                      },
-                      decoration: InputDecoration(
-                        labelText: "Department",
-                        isDense: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                            )
+                            .toList(),
+                        onChanged: (value) {
+                          controller.selectedYear.value = value ?? "All";
+                          controller.applyFilters();
+                        },
                       ),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Obx(
+                      () => AppDropdownField<String>(
+                        labelText: "Department",
+                        value: controller.selectedDepartment.value,
+                        items: departments
+                            .map(
+                              (d) => DropdownMenuItem(
+                                value: d,
+                                child: Text(
+                                  d,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (value) {
+                          controller.selectedDepartment.value = value ?? "All";
+                          controller.applyFilters();
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
 
             const SizedBox(height: 20),
@@ -152,8 +138,18 @@ class LabmanualHomepage extends StatelessWidget {
             /// 📚 LAB MANUAL LIST
             Expanded(
               child: Obx(() {
+                if (controller.isLoading.value) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
                 if (controller.filteredLabManuals.isEmpty) {
-                  return const Center(child: Text("No Lab Manuals Found"));
+                  return const AnimatedBodySwitcher(
+                    child: EmptyState(
+                      icon: Icons.menu_book,
+                      title: "No Lab Manuals found",
+                      subtitle: "Try changing filters or search.",
+                    ),
+                  );
                 }
 
                 return ListView.builder(
@@ -162,78 +158,80 @@ class LabmanualHomepage extends StatelessWidget {
                     final LabManualModel manual =
                         controller.filteredLabManuals[index];
 
-                    return Container(
-                      margin: const EdgeInsets.symmetric(vertical: 8),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
+                    return SlideFadeIn(
+                      delay: Duration(milliseconds: 40 + (index * 35)),
+                      child: Card(
+                        margin: const EdgeInsets.symmetric(vertical: 8),
                         color: MyColors.surface1,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(14),
-                        onTap: () {
-                          Get.to(
-                            () => LabManualDetailPage(
-                              manual: manual,
-                              gradient: gradient,
-                            ),
-                          );
-                        },
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            /// ICON
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                gradient: gradient.withOpacity(0.15),
-                                shape: BoxShape.circle,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () {
+                            Get.to(
+                              () => LabManualDetailPage(
+                                manual: manual,
+                                gradient: gradient,
                               ),
-                              child: ShaderMask(
-                                shaderCallback: gradient.createShader,
-                                child: const Icon(
-                                  Icons.menu_book,
-                                  size: 22,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-
-                            const SizedBox(width: 14),
-
-                            /// CONTENT
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    manual.labManualName,
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                /// ICON
+                                Hero(
+                                  tag:
+                                      "subject_icon_Lab Manuals_${manual.labManualName}",
+                                  child: Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      gradient: gradient.withOpacity(0.15),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: ShaderMask(
+                                      shaderCallback: gradient.createShader,
+                                      child: const Icon(
+                                        Icons.menu_book,
+                                        size: 22,
+                                        color: Colors.white,
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(height: 10),
-                                  Wrap(
-                                    spacing: 8,
-                                    runSpacing: 6,
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      _MetaChip(label: manual.department),
-                                      _MetaChip(label: manual.semester),
-                                      _MetaChip(label: manual.year),
+                                      Text(
+                                        manual.labManualName,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleMedium,
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 6,
+                                        children: [
+                                          _MetaChip(label: manual.department),
+                                          _MetaChip(label: manual.semester),
+                                          _MetaChip(label: manual.year),
+                                        ],
+                                      ),
                                     ],
                                   ),
-                                ],
-                              ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 14,
+                                  color: Colors.grey,
+                                ),
+                              ],
                             ),
-
-                            const SizedBox(width: 8),
-                            const Icon(
-                              Icons.arrow_forward_ios,
-                              size: 14,
-                              color: Colors.grey,
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     );

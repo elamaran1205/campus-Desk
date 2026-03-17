@@ -1,7 +1,7 @@
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:flutter/material.dart';
 
-Drawer homePageDrawer(BuildContext context) {
+Drawer studentHomePageDrawer(BuildContext context) {
   return Drawer(
     backgroundColor: MyColors.background,
     child: Column(
@@ -10,9 +10,13 @@ Drawer homePageDrawer(BuildContext context) {
         Container(
           padding: const EdgeInsets.fromLTRB(20, 50, 20, 20),
           width: double.infinity,
-          decoration: BoxDecoration(
-            color: MyColors.surface1,
-            borderRadius: const BorderRadius.only(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFFEF6C00), Color(0xFFFFA726)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.only(
               bottomLeft: Radius.circular(25),
               bottomRight: Radius.circular(25),
             ),
@@ -22,23 +26,27 @@ Drawer homePageDrawer(BuildContext context) {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: MyColors.primary.withOpacity(0.15),
+                  color: Colors.white.withOpacity(0.2),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.school, size: 28, color: MyColors.primary),
+                child: const Icon(Icons.school, size: 28, color: Colors.white),
               ),
               const SizedBox(width: 15),
-              Column(
+              const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
-                    "Academic Manual",
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                    "Campus Desk",
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                   SizedBox(height: 4),
                   Text(
-                    "Lab Programs & Guides",
-                    style: TextStyle(fontSize: 13, color: Colors.grey),
+                    "Academic Resources",
+                    style: TextStyle(fontSize: 13, color: Colors.white70),
                   ),
                 ],
               ),
@@ -84,7 +92,7 @@ Drawer homePageDrawer(BuildContext context) {
           padding: const EdgeInsets.only(bottom: 16),
           child: Text(
             "Version 1.0.0",
-            style: TextStyle(fontSize: 12, color: MyColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: Colors.orange.shade400),
           ),
         ),
       ],
@@ -104,19 +112,20 @@ Widget _drawerItem({
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-        decoration: BoxDecoration(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14)),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: MyColors.primary.withOpacity(0.15),
+                color: const Color(0xFFFFA726).withOpacity(0.2),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 20, color: MyColors.primary),
+              child: Icon(
+                icon,
+                size: 20,
+                color: const Color(0xFFFFA726), // placeholder replaced below
+              ),
             ),
             const SizedBox(width: 16),
             Text(

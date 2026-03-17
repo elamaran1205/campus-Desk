@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:academic_project/Utils/widgets/app_buttons.dart';
 
 class SubjectCard extends StatelessWidget {
   final String title;
@@ -19,9 +20,10 @@ class SubjectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return AppPressable(
+      borderRadius: BorderRadius.circular(24),
       onTap: ontap,
-      child: Container(
+      child: Ink(
         width: 200,
         height: 200,
         padding: const EdgeInsets.all(16),
@@ -33,7 +35,10 @@ class SubjectCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: Image.asset(imagePath, height: 70, fit: BoxFit.contain),
+              child: Hero(
+                tag: "subject_icon_$title",
+                child: Image.asset(imagePath, height: 70, fit: BoxFit.contain),
+              ),
             ),
             const SizedBox(height: 12),
             Text(
@@ -46,9 +51,7 @@ class SubjectCard extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 4),
-
             Text(
               subtitle,
               maxLines: 2,

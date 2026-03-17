@@ -3,8 +3,11 @@ import 'package:academic_project/Faculty_Modules/Add_Lost_and_Found/Add_LostAndF
 import 'package:academic_project/Faculty_Modules/Add_QustionPaper_Modules/Add_QuestionPaper_HomePage.dart';
 import 'package:academic_project/Faculty_Modules/Add_SubjectMaterial/Add_SubjectMaterial_HomePage.dart';
 import 'package:academic_project/Faculty_Modules/Add_Circular/Add_Circular_HomePage.dart';
+import 'package:academic_project/Faculty_Modules/HomePage_Modules/facultyHomePage_Drawer.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/homePage_drawer.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/widgets/app_fields.dart';
+import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/Subject_model.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/subject_Container.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +23,12 @@ class FacultyHomepage extends StatefulWidget {
 class _FacultyHomepageState extends State<FacultyHomepage> {
   late List<Subject> allSubjects;
   late List<Subject> filteredSubjects;
+
+  static const LinearGradient _topBarGradient = LinearGradient(
+    colors: [Color(0xFF1E3C72), Color(0xFF2A5298)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
 
   @override
   void initState() {
@@ -141,62 +150,73 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: MyColors.background,
-
       appBar: AppBar(
         scrolledUnderElevation: 0,
-        backgroundColor: MyColors.background,
-        title: Text(
-          "Faculy Dashboard",
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: MyColors.primary,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        flexibleSpace: SizedBox.expand(
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: _topBarGradient),
           ),
         ),
-        centerTitle: true,
+        leading: Builder(
+          builder: (context) => IconButton(
+            tooltip: "Menu",
+            icon: const Icon(Icons.menu_rounded),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
+        titleSpacing: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "Faculty",
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: MyColors.background),
+            ),
+            Text(
+              "Dashboard",
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: MyColors.background),
+            ),
+          ],
+        ),
       ),
-      drawer: homePageDrawer(context),
+      drawer: facultyHomePageDrawer(context),
 
       body: SingleChildScrollView(
         child: Column(
           children: [
             /// Greeting card
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(15),
-              margin: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                color: MyColors.surface1,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 5),
-                  Text(
-                    "Kindly use it with Responsibility and Care",
-                    style: TextStyle(fontSize: 15, color: Colors.grey),
-                  ),
-                  SizedBox(height: 5),
-
-                  /// Search bar
-                  TextField(
-                    onChanged: searchSubjects,
-                    onTapOutside: (PointerDownEvent event) {
-                      FocusManager.instance.primaryFocus?.unfocus();
-                    },
-                    decoration: InputDecoration(
-                      hintText: "Search subjects",
-                      prefixIcon: const Icon(Icons.search),
-                      filled: true,
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(15),
-                        borderSide: BorderSide.none,
-                      ),
+            SlideFadeIn(
+              delay: const Duration(milliseconds: 40),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                margin: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Kindly use it with responsibility and care",
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    AppSearchField(
+                      hintText: "Search modules",
+                      onChanged: searchSubjects,
+                    ),
+                  ],
+                ),
               ),
             ),
 
@@ -215,13 +235,15 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
                 itemCount: filteredSubjects.length,
                 itemBuilder: (context, index) {
                   final subject = filteredSubjects[index];
-                  return SubjectCard(
-                    title: subject.title,
-                    subtitle: subject.subtitle,
-                    imagePath: subject.imagePath,
-                    gradient: subject.gradient,
-
-                    ontap: subject.ontap,
+                  return SlideFadeIn(
+                    delay: Duration(milliseconds: 60 + (index * 35)),
+                    child: SubjectCard(
+                      title: subject.title,
+                      subtitle: subject.subtitle,
+                      imagePath: subject.imagePath,
+                      gradient: subject.gradient,
+                      ontap: subject.ontap,
+                    ),
                   );
                 },
               ),

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:academic_project/Student_Modules/Subject_Materials/Controller_SubjectMaterial.dart';
 import 'package:academic_project/Student_Modules/Subject_Materials/Model_SubjectMaterial.dart';
+import 'package:academic_project/Student_Modules/Common/file_viewer_page.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -81,28 +82,41 @@ class _SubjectMaterialDetailPageState extends State<SubjectMaterialDetailPage> {
             const SizedBox(height: 32),
 
             /// 👁️ VIEW BUTTON
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(2), // border thickness
-              decoration: BoxDecoration(
-                gradient: widget.gradient,
-                borderRadius: BorderRadius.circular(12),
-              ),
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                Get.to(
+                  () => FileViewerPage(
+                    title: widget.manual.pdfName.isEmpty
+                        ? "Subject Material"
+                        : widget.manual.pdfName,
+                    url: widget.manual.pdfUrl,
+                    fileType: "pdf",
+                  ),
+                );
+              },
               child: Container(
                 width: double.infinity,
+                padding: const EdgeInsets.all(2), // border thickness
                 decoration: BoxDecoration(
-                  color: MyColors.background, // inside color
-                  borderRadius: BorderRadius.circular(10),
+                  gradient: widget.gradient,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                padding: const EdgeInsets.all(16),
-                child: Center(
-                  child: Text(
-                    "View Material",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-
-                      letterSpacing: 0.4,
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: MyColors.background, // inside color
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    child: Text(
+                      "View Material",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.4,
+                      ),
                     ),
                   ),
                 ),

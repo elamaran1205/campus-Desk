@@ -20,6 +20,7 @@ class LabManualStudentController extends GetxController {
   }
 
   Future<void> fetchLabManuals() async {
+    isLoading.value = true;
     final snapshot = await firestore
         .collection("lab_manuals")
         .orderBy("createdAt", descending: true)
@@ -33,6 +34,7 @@ class LabManualStudentController extends GetxController {
     print(allLabManuals.map((e) => e.semester).toList());
     print(allLabManuals.map((e) => e.department).toList());
     applyFilters();
+    isLoading.value = false;
   }
 
   void applyFilters() {

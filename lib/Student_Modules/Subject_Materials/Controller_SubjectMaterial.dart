@@ -22,6 +22,7 @@ class ControllerSubjectmaterial extends GetxController {
   }
 
   Future<void> fetchSubjectMaterial() async {
+    isLoading.value = true;
     final snapshot = await firestore
         .collection("subject_material")
         .orderBy("createdAt", descending: true)
@@ -35,6 +36,7 @@ class ControllerSubjectmaterial extends GetxController {
     // print(allLabManuals.map((e) => e.semester).toList());
     // print(allLabManuals.map((e) => e.department).toList());
     applyFilters();
+    isLoading.value = false;
   }
 
   void applyFilters() {

@@ -121,6 +121,8 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
                             child: Column(
                               children: [
                                 TextFormField(
+                                  onTapOutside: (event) =>
+                                      FocusScope.of(context).unfocus(),
                                   controller: _phoneController,
                                   keyboardType: TextInputType.phone,
                                   decoration: InputDecoration(
@@ -136,10 +138,12 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
                                 ),
                                 const SizedBox(height: 14),
                                 TextFormField(
+                                  onTapOutside: (event) =>
+                                      FocusScope.of(context).unfocus(),
                                   controller: _passwordController,
                                   obscureText: _obscurePassword,
                                   decoration: InputDecoration(
-                                    labelText: 'Password',
+                                    labelText: 'Password (Register Number)',
                                     prefixIcon: const Icon(Icons.lock),
                                     filled: true,
                                     fillColor: MyColors.surface1,
@@ -163,6 +167,8 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
                                 ),
                                 const SizedBox(height: 14),
                                 TextFormField(
+                                  onTapOutside: (event) =>
+                                      FocusScope.of(context).unfocus(),
                                   controller: _accessIdController,
                                   decoration: InputDecoration(
                                     labelText: 'Access Id',

@@ -1,4 +1,6 @@
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/widgets/app_states.dart';
+import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -37,7 +39,13 @@ class LostAndFoundPage extends StatelessWidget {
           }
 
           if (controller.allPosts.isEmpty) {
-            return const Center(child: Text("No Lost & Found Posts"));
+            return const AnimatedBodySwitcher(
+              child: EmptyState(
+                icon: Icons.inventory_2_outlined,
+                title: "No Lost & Found posts",
+                subtitle: "Check back later.",
+              ),
+            );
           }
 
           return RefreshIndicator(
@@ -46,7 +54,10 @@ class LostAndFoundPage extends StatelessWidget {
               itemCount: controller.allPosts.length,
               itemBuilder: (context, index) {
                 final LostAndFoundModel post = controller.allPosts[index];
-                return _LostFoundCard(gradient: gradient, post: post);
+                return SlideFadeIn(
+                  delay: Duration(milliseconds: 40 + (index * 35)),
+                  child: _LostFoundCard(gradient: gradient, post: post),
+                );
               },
             ),
           );

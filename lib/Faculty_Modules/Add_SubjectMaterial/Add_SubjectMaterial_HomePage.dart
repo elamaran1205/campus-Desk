@@ -1,5 +1,6 @@
 import 'package:academic_project/Faculty_Modules/Add_SubjectMaterial/addSubject_Controller.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -91,53 +92,72 @@ class _AddSubjectmaterialHomepageState
           key: _formKey,
           child: Column(
             children: [
-              _buildTextField(
-                controller: staffNameController,
-                hint: "Staff Name",
-                icon: Icons.person,
+              SlideFadeIn(
+                child: _buildTextField(
+                  controller: staffNameController,
+                  hint: "Staff Name",
+                  icon: Icons.person,
+                ),
               ),
               const SizedBox(height: 15),
 
-              _buildDropdown(
-                hint: "Department",
-                icon: Icons.apartment,
-                value: selectedDepartment,
-                items: departments,
-                onChanged: (v) => setState(() => selectedDepartment = v),
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 60),
+                child: _buildDropdown(
+                  hint: "Department",
+                  icon: Icons.apartment,
+                  value: selectedDepartment,
+                  items: departments,
+                  onChanged: (v) => setState(() => selectedDepartment = v),
+                ),
               ),
               const SizedBox(height: 20),
 
-              _buildDropdown(
-                hint: "Semester",
-                icon: Icons.school,
-                value: selectedSemester,
-                items: semesters,
-                onChanged: (v) => setState(() => selectedSemester = v),
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 90),
+                child: _buildDropdown(
+                  hint: "Semester",
+                  icon: Icons.school,
+                  value: selectedSemester,
+                  items: semesters,
+                  onChanged: (v) => setState(() => selectedSemester = v),
+                ),
               ),
               const SizedBox(height: 20),
 
-              _buildTextField(
-                controller: yearController,
-                hint: "Year",
-                icon: Icons.calendar_today,
-                keyboardType: TextInputType.number,
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 120),
+                child: _buildTextField(
+                  controller: yearController,
+                  hint: "Year",
+                  icon: Icons.calendar_today,
+                  keyboardType: TextInputType.number,
+                ),
               ),
               const SizedBox(height: 15),
 
-              _buildTextField(
-                controller: labManualController,
-                hint: "Lab Manual Name",
-                icon: Icons.menu_book,
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 150),
+                child: _buildTextField(
+                  controller: labManualController,
+                  hint: "Lab Manual Name",
+                  icon: Icons.menu_book,
+                ),
               ),
               const SizedBox(height: 15),
-              _buildTextField(
-                controller: subjectCodeController,
-                hint: "Subject Code",
-                icon: Icons.format_list_numbered_rounded,
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 180),
+                child: _buildTextField(
+                  controller: subjectCodeController,
+                  hint: "Subject Code",
+                  icon: Icons.format_list_numbered_rounded,
+                ),
               ),
               const SizedBox(height: 15),
-              _gradientCard(
-                child: Column(
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 210),
+                child: _gradientCard(
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
@@ -165,6 +185,7 @@ class _AddSubjectmaterialHomepageState
                     ),
                   ],
                 ),
+                ),
               ),
 
               const SizedBox(height: 20),
@@ -172,7 +193,9 @@ class _AddSubjectmaterialHomepageState
               Obx(() {
                 final pdfFile = controller.selectedPdf.value;
 
-                return Column(
+                return SlideFadeIn(
+                  delay: const Duration(milliseconds: 240),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Show PDF name if added
@@ -210,6 +233,7 @@ class _AddSubjectmaterialHomepageState
                       ),
                     ),
                   ],
+                ),
                 );
               }),
 

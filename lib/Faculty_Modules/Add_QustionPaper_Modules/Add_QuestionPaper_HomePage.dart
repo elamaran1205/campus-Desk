@@ -1,5 +1,6 @@
 import 'package:academic_project/Faculty_Modules/Add_QustionPaper_Modules/Add_qpController.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -74,50 +75,67 @@ class _AddQuestionPaperHomePageState extends State<AddQuestionPaperHomePage> {
           key: _formKey,
           child: Column(
             children: [
-              _buildTextField(
-                controller: staffNameController,
-                hint: "Staff Name",
-                icon: Icons.person,
+              SlideFadeIn(
+                child: _buildTextField(
+                  controller: staffNameController,
+                  hint: "Staff Name",
+                  icon: Icons.person,
+                ),
               ),
               const SizedBox(height: 15),
 
-              _buildDropdown(
-                hint: "Department",
-                icon: Icons.apartment,
-                value: selectedDepartment,
-                items: departments,
-                onChanged: (v) => setState(() => selectedDepartment = v),
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 60),
+                child: _buildDropdown(
+                  hint: "Department",
+                  icon: Icons.apartment,
+                  value: selectedDepartment,
+                  items: departments,
+                  onChanged: (v) => setState(() => selectedDepartment = v),
+                ),
               ),
               const SizedBox(height: 20),
 
-              _buildDropdown(
-                hint: "Semester",
-                icon: Icons.school,
-                value: selectedSemester,
-                items: semesters,
-                onChanged: (v) => setState(() => selectedSemester = v),
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 90),
+                child: _buildDropdown(
+                  hint: "Semester",
+                  icon: Icons.school,
+                  value: selectedSemester,
+                  items: semesters,
+                  onChanged: (v) => setState(() => selectedSemester = v),
+                ),
               ),
               const SizedBox(height: 20),
 
-              _buildTextField(
-                controller: yearController,
-                hint: "Year",
-                icon: Icons.calendar_today,
-                keyboardType: TextInputType.number,
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 120),
+                child: _buildTextField(
+                  controller: yearController,
+                  hint: "Year",
+                  icon: Icons.calendar_today,
+                  keyboardType: TextInputType.number,
+                ),
               ),
               const SizedBox(height: 15),
 
-              _buildTextField(
-                controller: questionPaperController,
-                hint: "Question Paper Title",
-                icon: Icons.description,
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 150),
+                child: _buildTextField(
+                  controller: questionPaperController,
+                  hint: "Question Paper Title",
+                  icon: Icons.description,
+                ),
               ),
               const SizedBox(height: 15),
 
-              _buildTextField(
-                controller: subjectCodeController,
-                hint: "Subject Code",
-                icon: Icons.format_list_numbered,
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 180),
+                child: _buildTextField(
+                  controller: subjectCodeController,
+                  hint: "Subject Code",
+                  icon: Icons.format_list_numbered,
+                ),
               ),
 
               const SizedBox(height: 20),
@@ -126,52 +144,55 @@ class _AddQuestionPaperHomePageState extends State<AddQuestionPaperHomePage> {
               Obx(() {
                 final file = controller.selectedFile.value;
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (file != null)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child:
-                            file.path.endsWith(".jpg") ||
-                                file.path.endsWith(".png") ||
-                                file.path.endsWith(".jpeg")
-                            ? Image.file(file, height: 120, fit: BoxFit.cover)
-                            : Row(
-                                children: [
-                                  const Icon(
-                                    Icons.picture_as_pdf,
-                                    color: Colors.red,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      file.path.split('/').last,
-                                      overflow: TextOverflow.ellipsis,
+                return SlideFadeIn(
+                  delay: const Duration(milliseconds: 210),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (file != null)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child:
+                              file.path.endsWith(".jpg") ||
+                                  file.path.endsWith(".png") ||
+                                  file.path.endsWith(".jpeg")
+                              ? Image.file(file, height: 120, fit: BoxFit.cover)
+                              : Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.picture_as_pdf,
+                                      color: Colors.red,
                                     ),
-                                  ),
-                                ],
-                              ),
-                      ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        file.path.split('/').last,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
 
-                    if (file != null) const SizedBox(height: 10),
+                      if (file != null) const SizedBox(height: 10),
 
-                    OutlinedButton.icon(
-                      onPressed: controller.addFile, // reuse picker
-                      icon: const Icon(Icons.attach_file),
-                      label: Text(
-                        file == null ? "Add Image or PDF" : "Change File",
+                      OutlinedButton.icon(
+                        onPressed: controller.addFile, // reuse picker
+                        icon: const Icon(Icons.attach_file),
+                        label: Text(
+                          file == null ? "Add Image or PDF" : "Change File",
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 50),
+                        ),
                       ),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 50),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 );
               }),
 
@@ -213,7 +234,7 @@ class _AddQuestionPaperHomePageState extends State<AddQuestionPaperHomePage> {
                         ? const LinearProgressIndicator()
                         : const Text(
                             "Upload Question Paper",
-                            style: TextStyle(fontSize: 16),
+                            style: TextStyle(fontSize: 16, color: Colors.white),
                           ),
                   ),
                 ),

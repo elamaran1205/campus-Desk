@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_controller.dart';
 import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_model.dart';
+import 'package:academic_project/Student_Modules/Common/file_viewer_page.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -77,26 +78,40 @@ class _LabManualDetailPageState extends State<LabManualDetailPage> {
             const SizedBox(height: 32),
 
             /// 👁️ VIEW BUTTON
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                gradient: widget.gradient,
-                borderRadius: BorderRadius.circular(12),
-              ),
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                Get.to(
+                  () => FileViewerPage(
+                    title: widget.manual.pdfName.isEmpty
+                        ? "Lab Manual"
+                        : widget.manual.pdfName,
+                    url: widget.manual.pdfUrl,
+                    fileType: "pdf",
+                  ),
+                );
+              },
               child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
-                  color: MyColors.background,
-                  borderRadius: BorderRadius.circular(10),
+                  gradient: widget.gradient,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                padding: const EdgeInsets.all(16),
-                child: const Center(
-                  child: Text(
-                    "View Lab Manual",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.4,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: MyColors.background,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding: const EdgeInsets.all(16),
+                  child: const Center(
+                    child: Text(
+                      "View Lab Manual",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.4,
+                      ),
                     ),
                   ),
                 ),
