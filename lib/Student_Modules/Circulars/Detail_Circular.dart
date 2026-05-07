@@ -60,6 +60,60 @@ class _CircularDetailPageState extends State<CircularDetailPage> {
             ),
             const SizedBox(height: 20),
             _infoCard("Description", widget.circular.description),
+
+            /// Uploader Info
+            if (widget.circular.uploadedByName != null) ...[
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: MyColors.surface1,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Uploaded by",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: MyColors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.circular.uploadedByName ?? "",
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (widget.circular.uploadedByDepartment != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        widget.circular.uploadedByDepartment!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: MyColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                    if (widget.circular.uploadedAt != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        "${widget.circular.uploadedAt!.day}/${widget.circular.uploadedAt!.month}/${widget.circular.uploadedAt!.year}",
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: MyColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 32),
             InkWell(
               borderRadius: BorderRadius.circular(12),
@@ -180,7 +234,7 @@ class _CircularDetailPageState extends State<CircularDetailPage> {
             title,
             style: TextStyle(
               fontSize: 14,
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -227,4 +281,3 @@ class _CircularDetailPageState extends State<CircularDetailPage> {
     return result.isGranted;
   }
 }
-

@@ -3,7 +3,7 @@ import 'package:academic_project/Utils/widgets/app_buttons.dart';
 
 class SubjectCard extends StatelessWidget {
   final String title;
-  final String subtitle;
+
   final String imagePath;
   final Gradient gradient;
   final VoidCallback ontap;
@@ -11,7 +11,7 @@ class SubjectCard extends StatelessWidget {
   const SubjectCard({
     super.key,
     required this.title,
-    required this.subtitle,
+
     required this.imagePath,
     required this.gradient,
 
@@ -52,16 +52,6 @@ class SubjectCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              subtitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: Colors.white.withOpacity(0.95),
-                fontSize: 12,
-              ),
-            ),
-            const SizedBox(height: 10),
           ],
         ),
       ),

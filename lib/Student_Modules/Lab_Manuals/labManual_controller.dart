@@ -1,9 +1,11 @@
 import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_model.dart';
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 
 class LabManualStudentController extends GetxController {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  final AuthService _auth = Get.find<AuthService>();
 
   RxList<LabManualModel> allLabManuals = <LabManualModel>[].obs;
   RxList<LabManualModel> filteredLabManuals = <LabManualModel>[].obs;
@@ -27,12 +29,10 @@ class LabManualStudentController extends GetxController {
         .get();
 
     final data = snapshot.docs
-        .map((doc) => LabManualModel.fromFirestore(doc.data(), doc.id))
+        .map((doc) => LabManualModel.fromFirestore(doc.data() as Map<String, dynamic>, doc.id))
         .toList();
 
     allLabManuals.assignAll(data);
-    print(allLabManuals.map((e) => e.semester).toList());
-    print(allLabManuals.map((e) => e.department).toList());
     applyFilters();
     isLoading.value = false;
   }

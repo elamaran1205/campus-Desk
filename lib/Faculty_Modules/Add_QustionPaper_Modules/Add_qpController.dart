@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:academic_project/Faculty_Modules/HomePage_Modules/Faculty_HomePage.dart';
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
@@ -15,6 +16,7 @@ class AddQuestionPaperController extends GetxController {
 
   final FirebaseStorage storage = FirebaseStorage.instance;
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  final AuthService _auth = Get.find<AuthService>();
 
   // 🔒 sanitize path values
   String safe(String value) {
@@ -95,21 +97,25 @@ class AddQuestionPaperController extends GetxController {
         "year": year,
         "questionPaperTitle": questionPaperTitle,
         "subjectCode": subjectCode,
-
         "referenceLinkName": refrenceLinkName.trim().isEmpty
             ? null
             : refrenceLinkName.trim(),
         "referenceLink": referenceLink.trim().isEmpty
             ? null
             : referenceLink.trim(),
-
         "file": {
           "name": selectedFileName.value,
           "url": downloadUrl,
-          "type": selectedFileType.value, // pdf | image
+          "type": selectedFileType.value,
         },
-
+        "uploadedByUid": _auth.currentUid,
+        "uploadedByName": _auth.currentName,
+        "uploadedByDepartment": _auth.currentDepartment,
+        "uploadedByRole": _auth.currentRole,
+        "uploadedByEmail": _auth.currentEmail,
+        "uploadedByPhone": _auth.currentPhone,
         "createdAt": FieldValue.serverTimestamp(),
+        "uploadedAt": FieldValue.serverTimestamp(),
       });
 
       removeFile();

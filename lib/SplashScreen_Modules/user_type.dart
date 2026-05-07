@@ -1,3 +1,4 @@
+import 'package:academic_project/SplashScreen_Modules/admin_login_page.dart';
 import 'package:academic_project/SplashScreen_Modules/faculty_login_page.dart';
 import 'package:academic_project/SplashScreen_Modules/student_login_page.dart';
 import 'package:academic_project/Utils/myColors.dart';
@@ -85,7 +86,7 @@ class _UserTypeState extends State<UserType> {
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
-                                    color: Colors.white.withOpacity(0.90),
+                                    color: Colors.white.withValues(alpha: 0.90),
                                   ),
                                 ),
                                 const SizedBox(height: 26),
@@ -120,6 +121,27 @@ class _UserTypeState extends State<UserType> {
                                     ),
                                   ],
                                 ),
+                                const SizedBox(height: 20),
+                                Center(
+                                  child: TextButton.icon(
+                                    onPressed: () {
+                                      Get.to(() => const AdminLoginPage());
+                                    },
+                                    icon: Icon(
+                                      Icons.admin_panel_settings,
+                                      color: Colors.white.withValues(alpha: 0.7),
+                                      size: 18,
+                                    ),
+                                    label: Text(
+                                      "Admin Access",
+                                      style: TextStyle(
+                                        color: Colors.white.withValues(alpha: 0.7),
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -134,7 +156,7 @@ class _UserTypeState extends State<UserType> {
                     "Powered by Campus Desk",
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.85),
+                      color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -178,7 +200,7 @@ class _RoleBox extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.12),
+                color: Colors.black.withValues(alpha: 0.12),
                 blurRadius: 18,
                 offset: const Offset(0, 10),
               ),
@@ -191,7 +213,7 @@ class _RoleBox extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.18),
+                  color: Colors.white.withValues(alpha: 0.18),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(icon, color: Colors.white),
@@ -211,7 +233,7 @@ class _RoleBox extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white.withOpacity(0.90),
+                  color: Colors.white.withValues(alpha: 0.90),
                 ),
               ),
               const SizedBox(height: 12),
@@ -220,7 +242,7 @@ class _RoleBox extends StatelessWidget {
                   Text(
                     "Continue",
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.95),
+                      color: Colors.white.withValues(alpha: 0.95),
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
                     ),
@@ -229,7 +251,7 @@ class _RoleBox extends StatelessWidget {
                   Icon(
                     Icons.arrow_forward,
                     size: 16,
-                    color: Colors.white.withOpacity(0.95),
+                    color: Colors.white.withValues(alpha: 0.95),
                   ),
                 ],
               ),

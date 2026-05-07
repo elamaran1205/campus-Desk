@@ -1,0 +1,15 @@
+﻿You are working on the project at: E:\Edocs\flutter\campus-Desk
+
+== START OF SESSION ==
+Task for this session: Flutte app
+
+Read in this order before doing anything:
+  1. CLAUDE.md  -- project knowledge base (the AUTO:START block is always current)
+  2. SESSION.md -- today's task + git status + last session log
+  3. TASK.md    -- implementation details
+
+While working:
+  - Append a note to MEMORY.md after each sub-task: [HH:mm] what was done
+  - Before finishing, write: [DONE] brief summary of everything completed
+
+Start by reading CLAUDE.md, then implement the task.

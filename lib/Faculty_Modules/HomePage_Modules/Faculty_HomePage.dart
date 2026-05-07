@@ -4,7 +4,11 @@ import 'package:academic_project/Faculty_Modules/Add_QustionPaper_Modules/Add_Qu
 import 'package:academic_project/Faculty_Modules/Add_SubjectMaterial/Add_SubjectMaterial_HomePage.dart';
 import 'package:academic_project/Faculty_Modules/Add_Circular/Add_Circular_HomePage.dart';
 import 'package:academic_project/Faculty_Modules/HomePage_Modules/facultyHomePage_Drawer.dart';
-import 'package:academic_project/Student_Modules/home_Page_Modules/homePage_drawer.dart';
+import 'package:academic_project/Faculty_Modules/Resource_Management/resource_management_page.dart';
+import 'package:academic_project/Faculty_Modules/Student_List/view_student_list_page.dart';
+import 'package:academic_project/SplashScreen_Modules/create_student_account.dart';
+
+import 'package:academic_project/Utils/dashboard_stats_controller.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Utils/widgets/app_fields.dart';
 import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
@@ -23,6 +27,9 @@ class FacultyHomepage extends StatefulWidget {
 class _FacultyHomepageState extends State<FacultyHomepage> {
   late List<Subject> allSubjects;
   late List<Subject> filteredSubjects;
+  final DashboardStatsController statsController = Get.put(
+    DashboardStatsController(),
+  );
 
   static const LinearGradient _topBarGradient = LinearGradient(
     colors: [Color(0xFF1E3C72), Color(0xFF2A5298)],
@@ -37,9 +44,7 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
     allSubjects = [
       Subject(
         title: "Lab Manuals",
-        subtitle: "Add Programs & Experiments",
         imagePath: "assets/Scard/lab.png",
-        info: "Kindly add files in PDF format",
         gradient: const LinearGradient(
           colors: [Color(0xFF56CCF2), Color(0xFF2F80ED)],
         ),
@@ -55,9 +60,7 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
       ),
       Subject(
         title: "Subject Materials / Notes",
-        subtitle: "Add Notes & Study Resources",
         imagePath: "assets/Scard/sub.png",
-        info: "Kindly add files in PDF format",
         gradient: const LinearGradient(
           colors: [Color.fromARGB(255, 249, 163, 87), Color(0xFFF2C94C)],
         ),
@@ -73,9 +76,7 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
       ),
       Subject(
         title: "Question Papers",
-        subtitle: "Upload any year Question Papers",
         imagePath: "assets/Scard/question.png",
-        info: "Upload files in Image or Pdf Formats",
         gradient: const LinearGradient(
           colors: [Color(0xFFD7CCC8), Color(0xFFBCAAA4)],
         ),
@@ -91,9 +92,7 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
       ),
       Subject(
         title: "Circular",
-        subtitle: "Update College Announcements",
         imagePath: "assets/Scard/circular.png",
-        info: "Official Circulars only.Files can be Image or Pdf",
         gradient: const LinearGradient(
           colors: [Color(0xFFB3E5FC), Color(0xFF81D4FA)],
         ),
@@ -109,9 +108,7 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
       ),
       Subject(
         title: "Lost & Find",
-        subtitle: "Add a Lost Item",
         imagePath: "assets/Scard/lost.png",
-        info: "",
         gradient: const LinearGradient(
           colors: [Color(0xFFEB5757), Color(0xFFB71C1C)],
           begin: Alignment.topLeft,
@@ -127,6 +124,36 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
               ),
             ),
           );
+        },
+      ),
+      Subject(
+        title: "Create Student",
+        imagePath: "assets/Scard/sub.png",
+        gradient: const LinearGradient(
+          colors: [Color(0xFF43A047), Color(0xFF66BB6A)],
+        ),
+        ontap: () {
+          Get.to(() => const CreateStudentAccountPage());
+        },
+      ),
+      Subject(
+        title: "View Student List",
+        imagePath: "assets/Scard/sub.png",
+        gradient: const LinearGradient(
+          colors: [Color(0xFFEF6C00), Color(0xFFFFA726)],
+        ),
+        ontap: () {
+          Get.to(() => const ViewStudentListPage());
+        },
+      ),
+      Subject(
+        title: "Resource Management",
+        imagePath: "assets/Scard/sub.png",
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1A1A2E), Color(0xFF16213E)],
+        ),
+        ontap: () {
+          Get.to(() => const ResourceManagementPage());
         },
       ),
     ];
@@ -198,7 +225,7 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
-                margin: const EdgeInsets.all(16),
+                margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -220,17 +247,31 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
               ),
             ),
 
-            /// Grid
+            /// Dashboard Stats Section
+            SlideFadeIn(
+              delay: const Duration(milliseconds: 80),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Obx(() {
+                  if (statsController.isLoading.value) {
+                    return _buildStatsSkeleton();
+                  }
+                  return _buildStatsRow(context);
+                }),
+              ),
+            ),
+
+            /// Module Grid
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
               child: GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  crossAxisSpacing: 15,
-                  mainAxisSpacing: 20,
-                  childAspectRatio: 0.90,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  childAspectRatio: 1.1,
                 ),
                 itemCount: filteredSubjects.length,
                 itemBuilder: (context, index) {
@@ -239,7 +280,6 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
                     delay: Duration(milliseconds: 60 + (index * 35)),
                     child: SubjectCard(
                       title: subject.title,
-                      subtitle: subject.subtitle,
                       imagePath: subject.imagePath,
                       gradient: subject.gradient,
                       ontap: subject.ontap,
@@ -248,9 +288,192 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
                 },
               ),
             ),
-
-            const SizedBox(height: 30),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatsSkeleton() {
+    return Row(
+      children: List.generate(
+        4,
+        (i) => Expanded(
+          child: Container(
+            margin: const EdgeInsets.only(right: 8),
+            height: 72,
+            decoration: BoxDecoration(
+              color: MyColors.surface1,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Center(
+              child: SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatsRow(BuildContext context) {
+    final stats = [
+      _StatData(
+        icon: Icons.menu_book,
+        label: "Lab Manuals",
+        count: statsController.labManualsCount.value,
+        gradient: const LinearGradient(
+          colors: [Color(0xFF56CCF2), Color(0xFF2F80ED)],
+        ),
+        onTap: () {
+          Get.to(
+            () => AddLabmanualHomepage(
+              gradient: LinearGradient(
+                colors: [Color(0xFF56CCF2), Color(0xFF2F80ED)],
+              ),
+            ),
+          );
+        },
+      ),
+      _StatData(
+        icon: Icons.auto_stories,
+        label: "Materials",
+        count: statsController.subjectMaterialsCount.value,
+        gradient: const LinearGradient(
+          colors: [Color.fromARGB(255, 249, 163, 87), Color(0xFFF2C94C)],
+        ),
+        onTap: () {
+          Get.to(
+            () => AddSubjectmaterialHomepage(
+              gradient: LinearGradient(
+                colors: [Color.fromARGB(255, 249, 163, 87), Color(0xFFF2C94C)],
+              ),
+            ),
+          );
+        },
+      ),
+      _StatData(
+        icon: Icons.description,
+        label: "Q. Papers",
+        count: statsController.questionPapersCount.value,
+        gradient: const LinearGradient(
+          colors: [Color(0xFFD7CCC8), Color(0xFFBCAAA4)],
+        ),
+        onTap: () {
+          Get.to(
+            () => AddQuestionPaperHomePage(
+              gradient: LinearGradient(
+                colors: [Color(0xFFD7CCC8), Color(0xFFBCAAA4)],
+              ),
+            ),
+          );
+        },
+      ),
+      _StatData(
+        icon: Icons.campaign,
+        label: "Circulars",
+        count: statsController.circularsCount.value,
+        gradient: const LinearGradient(
+          colors: [Color(0xFFB3E5FC), Color(0xFF81D4FA)],
+        ),
+        onTap: () {
+          Get.to(
+            () => AddCircularHomePage(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFB3E5FC), Color(0xFF81D4FA)],
+              ),
+            ),
+          );
+        },
+      ),
+    ];
+
+    return Row(
+      children: stats.map((s) => Expanded(child: _StatCard(data: s))).toList(),
+    );
+  }
+}
+
+class _StatData {
+  final IconData icon;
+  final String label;
+  final int count;
+  final Gradient gradient;
+  final VoidCallback onTap;
+
+  _StatData({
+    required this.icon,
+    required this.label,
+    required this.count,
+    required this.gradient,
+    required this.onTap,
+  });
+}
+
+class _StatCard extends StatelessWidget {
+  final _StatData data;
+
+  const _StatCard({required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: data.onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+            decoration: BoxDecoration(
+              color: MyColors.surface1,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    gradient: data.gradient,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(data.icon, size: 16, color: Colors.white),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  "${data.count}",
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: MyColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  data.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                    color: MyColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

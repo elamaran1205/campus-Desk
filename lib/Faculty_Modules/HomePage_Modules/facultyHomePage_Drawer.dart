@@ -1,7 +1,12 @@
+import 'package:academic_project/Faculty_Modules/Faculty_Profile/faculty_profile_page.dart';
+import 'package:academic_project/SplashScreen_Modules/user_type.dart';
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 Drawer facultyHomePageDrawer(BuildContext context) {
+  final authService = Get.find<AuthService>();
   return Drawer(
     backgroundColor: MyColors.background,
     child: Column(
@@ -26,7 +31,7 @@ Drawer facultyHomePageDrawer(BuildContext context) {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.18),
+                  color: Colors.white.withValues(alpha: 0.18),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.school, size: 28, color: Colors.white),
@@ -57,6 +62,15 @@ Drawer facultyHomePageDrawer(BuildContext context) {
         const SizedBox(height: 25),
 
         _drawerItem(
+          icon: Icons.person_rounded,
+          title: "Profile",
+          onTap: () {
+            Navigator.pop(context);
+            Get.to(() => const FacultyProfilePage());
+          },
+        ),
+
+        _drawerItem(
           icon: Icons.home_rounded,
           title: "Home",
           onTap: () => Navigator.pop(context),
@@ -83,6 +97,16 @@ Drawer facultyHomePageDrawer(BuildContext context) {
           title: "User Guide",
           onTap: () {
             Navigator.pop(context);
+          },
+        ),
+
+        _drawerItem(
+          icon: Icons.logout_rounded,
+          title: "Logout",
+          onTap: () async {
+            Navigator.pop(context);
+            await authService.logout();
+            Get.offAll(() => const UserType());
           },
         ),
 
@@ -118,7 +142,7 @@ Widget _drawerItem({
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF2A5298).withOpacity(0.15),
+                color: const Color(0xFF2A5298).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 20, color: const Color(0xFF1E3C72)),

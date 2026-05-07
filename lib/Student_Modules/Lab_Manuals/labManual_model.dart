@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class LabManualModel {
   final String id;
   final String staffName;
@@ -10,6 +12,13 @@ class LabManualModel {
   final String? referenceUrl;
   final String pdfName;
   final String pdfUrl;
+  final String? uploadedByUid;
+  final String? uploadedByName;
+  final String? uploadedByDepartment;
+  final String? uploadedByRole;
+  final String? uploadedByEmail;
+  final String? uploadedByPhone;
+  final DateTime? uploadedAt;
 
   LabManualModel({
     required this.id,
@@ -23,9 +32,22 @@ class LabManualModel {
     required this.pdfUrl,
     this.referenceName,
     this.referenceUrl,
+    this.uploadedByUid,
+    this.uploadedByName,
+    this.uploadedByDepartment,
+    this.uploadedByRole,
+    this.uploadedByEmail,
+    this.uploadedByPhone,
+    this.uploadedAt,
   });
 
   factory LabManualModel.fromFirestore(Map<String, dynamic> data, String id) {
+    final uploadedAtRaw = data["uploadedAt"];
+    DateTime? uploadedAt;
+    if (uploadedAtRaw is Timestamp) {
+      uploadedAt = uploadedAtRaw.toDate();
+    }
+
     return LabManualModel(
       id: id,
       staffName: data["staffName"] ?? "",
@@ -34,14 +56,17 @@ class LabManualModel {
       year: data["year"] ?? "",
       labManualName: data["labManualName"] ?? "",
       subjectCode: data["subjectCode"] ?? "",
-
-      // ✅ NULL-SAFE
       referenceName: data["referenceLinkName"],
       referenceUrl: data["referenceLink"],
-
-      // ✅ SAFE MAP ACCESS
       pdfName: data["pdf"]?["name"] ?? "",
       pdfUrl: data["pdf"]?["url"] ?? "",
+      uploadedByName: data["uploadedByName"],
+      uploadedByDepartment: data["uploadedByDepartment"],
+      uploadedByUid: data["uploadedByUid"],
+      uploadedByRole: data["uploadedByRole"],
+      uploadedByEmail: data["uploadedByEmail"],
+      uploadedByPhone: data["uploadedByPhone"],
+      uploadedAt: uploadedAt,
     );
   }
 }

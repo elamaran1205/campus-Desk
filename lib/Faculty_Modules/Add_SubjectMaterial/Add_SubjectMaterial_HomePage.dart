@@ -324,7 +324,7 @@ class _AddSubjectmaterialHomepageState
     required Function(String?) onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       validator: (value) => value == null ? "Required" : null,
       decoration: InputDecoration(
         prefixIcon: Icon(icon),

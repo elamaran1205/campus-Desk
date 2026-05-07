@@ -75,6 +75,14 @@ class _LabManualDetailPageState extends State<LabManualDetailPage> {
                 widget.manual.referenceUrl!,
               ),
 
+            /// Uploader Info
+            if (widget.manual.uploadedByName != null)
+              _uploaderCard(
+                widget.manual.uploadedByName!,
+                widget.manual.uploadedByDepartment,
+                widget.manual.uploadedAt,
+              ),
+
             const SizedBox(height: 32),
 
             /// 👁️ VIEW BUTTON
@@ -198,7 +206,7 @@ class _LabManualDetailPageState extends State<LabManualDetailPage> {
             title,
             style: TextStyle(
               fontSize: 14,
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -226,6 +234,57 @@ class _LabManualDetailPageState extends State<LabManualDetailPage> {
         subtitle: Text(url, maxLines: 1, overflow: TextOverflow.ellipsis),
         trailing: const Icon(Icons.open_in_new),
         onTap: () => _openUrl(url),
+      ),
+    );
+  }
+
+  /// 👤 Uploader info card
+  Widget _uploaderCard(String name, String? department, DateTime? date) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: MyColors.surface1,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "Uploaded by",
+            style: TextStyle(
+              fontSize: 12,
+              color: MyColors.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            name,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          if (department != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              department,
+              style: const TextStyle(
+                fontSize: 12,
+                color: MyColors.textSecondary,
+              ),
+            ),
+          ],
+          if (date != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              "${date.day}/${date.month}/${date.year}",
+              style: const TextStyle(
+                fontSize: 12,
+                color: MyColors.textSecondary,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

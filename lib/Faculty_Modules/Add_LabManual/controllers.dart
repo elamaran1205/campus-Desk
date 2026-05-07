@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:academic_project/Faculty_Modules/HomePage_Modules/Faculty_HomePage.dart';
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -13,6 +14,7 @@ class AddLabManualController extends GetxController {
 
   final FirebaseStorage storage = FirebaseStorage.instance;
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  final AuthService _auth = Get.find<AuthService>();
 
   // 🔒 sanitize path values
   String safe(String value) {
@@ -90,7 +92,14 @@ class AddLabManualController extends GetxController {
             ? null
             : referenceLink.trim(),
         "pdf": {"name": selectedPdfName.value, "url": downloadUrl},
+        "uploadedByUid": _auth.currentUid,
+        "uploadedByName": _auth.currentName,
+        "uploadedByDepartment": _auth.currentDepartment,
+        "uploadedByRole": _auth.currentRole,
+        "uploadedByEmail": _auth.currentEmail,
+        "uploadedByPhone": _auth.currentPhone,
         "createdAt": FieldValue.serverTimestamp(),
+        "uploadedAt": FieldValue.serverTimestamp(),
       });
 
       selectedPdf.value = null;

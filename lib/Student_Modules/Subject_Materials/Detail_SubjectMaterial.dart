@@ -79,6 +79,14 @@ class _SubjectMaterialDetailPageState extends State<SubjectMaterialDetailPage> {
                 widget.manual.referenceUrl!,
               ),
 
+            /// Uploader Info
+            if (widget.manual.uploadedByName != null)
+              _uploaderCard(
+                widget.manual.uploadedByName!,
+                widget.manual.uploadedByDepartment,
+                widget.manual.uploadedAt,
+              ),
+
             const SizedBox(height: 32),
 
             /// 👁️ VIEW BUTTON
@@ -205,7 +213,7 @@ class _SubjectMaterialDetailPageState extends State<SubjectMaterialDetailPage> {
             title,
             style: TextStyle(
               fontSize: 14,
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -237,7 +245,52 @@ class _SubjectMaterialDetailPageState extends State<SubjectMaterialDetailPage> {
     );
   }
 
-  /// 🌐 Open URL
+  /// 👤 Uploader info card
+  Widget _uploaderCard(String name, String? department, DateTime? date) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: MyColors.surface1,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "Uploaded by",
+            style: TextStyle(
+              fontSize: 12,
+              color: MyColors.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            name,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          if (department != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              department,
+              style: const TextStyle(fontSize: 13, color: MyColors.textSecondary),
+            ),
+          ],
+          if (date != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              "${date.day}/${date.month}/${date.year}",
+              style: const TextStyle(fontSize: 12, color: MyColors.textSecondary),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Open URL
   Future<void> _openUrl(String url) async {
     final uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {

@@ -1,7 +1,11 @@
 import 'dart:async';
 import 'package:academic_project/SplashScreen_Modules/user_type.dart';
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Faculty_Modules/HomePage_Modules/Faculty_HomePage.dart';
+import 'package:academic_project/Student_Modules/home_Page_Modules/Student_HomePage.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -21,7 +25,23 @@ class _SplashScreenState extends State<SplashScreen> {
       if (mounted) setState(() => _show = true);
     });
 
-    Timer(const Duration(seconds: 4), () {
+    // Initialize AuthService
+    Get.put(AuthService(), permanent: true);
+
+    Timer(const Duration(seconds: 4), () async {
+      // Check for existing session
+      final authService = Get.find<AuthService>();
+      if (authService.isLoggedIn.value &&
+          authService.currentUser.value != null) {
+        final role = authService.currentUser.value!.role;
+        if (role == "faculty") {
+          Get.offAll(() => const FacultyHomepage());
+          return;
+        } else if (role == "student") {
+          Get.offAll(() => const StudentHomepage());
+          return;
+        }
+      }
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const UserType()),

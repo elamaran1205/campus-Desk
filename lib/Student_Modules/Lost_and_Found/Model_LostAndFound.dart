@@ -8,6 +8,13 @@ class LostAndFoundModel {
   final String imageName;
   final String imageUrl;
   final DateTime? createdAt;
+  final String? uploadedByUid;
+  final String? uploadedByName;
+  final String? uploadedByDepartment;
+  final String? uploadedByRole;
+  final String? uploadedByEmail;
+  final String? uploadedByPhone;
+  final DateTime? uploadedAt;
 
   LostAndFoundModel({
     required this.id,
@@ -17,6 +24,29 @@ class LostAndFoundModel {
     required this.imageName,
     required this.imageUrl,
     required this.createdAt,
+    this.uploadedByUid,
+    this.uploadedByName,
+    this.uploadedByDepartment,
+    this.uploadedByRole,
+    this.uploadedByEmail,
+    this.uploadedByPhone,
+    this.uploadedAt,
+  });
+
+  LostAndFoundModel({
+    required this.id,
+    required this.staffName,
+    required this.description,
+    required this.reportCentre,
+    required this.imageName,
+    required this.imageUrl,
+    required this.createdAt,
+    this.uploadedByUid,
+    this.uploadedByName,
+    this.uploadedByDepartment,
+    this.uploadedByRole,
+    this.accessKey,
+    this.uploadedAt,
   });
 
   factory LostAndFoundModel.fromFirestore(
@@ -29,6 +59,12 @@ class LostAndFoundModel {
       createdAt = createdAtRaw.toDate();
     }
 
+    final uploadedAtRaw = data["uploadedAt"];
+    DateTime? uploadedAt;
+    if (uploadedAtRaw is Timestamp) {
+      uploadedAt = uploadedAtRaw.toDate();
+    }
+
     return LostAndFoundModel(
       id: id,
       staffName: data["staffName"] ?? "",
@@ -37,7 +73,13 @@ class LostAndFoundModel {
       imageName: data["image"]?["name"] ?? "",
       imageUrl: data["image"]?["url"] ?? "",
       createdAt: createdAt,
+      uploadedByName: data["uploadedByName"],
+      uploadedByDepartment: data["uploadedByDepartment"],
+      uploadedByUid: data["uploadedByUid"],
+      uploadedByRole: data["uploadedByRole"],
+      uploadedByEmail: data["uploadedByEmail"],
+      uploadedByPhone: data["uploadedByPhone"],
+      uploadedAt: uploadedAt,
     );
   }
 }
-

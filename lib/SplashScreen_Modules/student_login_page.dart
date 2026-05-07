@@ -1,4 +1,5 @@
 import 'package:academic_project/Student_Modules/home_Page_Modules/Student_HomePage.dart';
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -11,24 +12,38 @@ class StudentLoginPage extends StatefulWidget {
 }
 
 class _StudentLoginPageState extends State<StudentLoginPage> {
-  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _accessIdController = TextEditingController();
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
 
   @override
   void dispose() {
-    _phoneController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
-    _accessIdController.dispose();
     super.dispose();
   }
 
-  void _onLogin() {
+  Future<void> _onLogin() async {
     if (_formKey.currentState?.validate() ?? false) {
-      Get.to(() => StudentHomepage());
+      final authService = Get.find<AuthService>();
+      final success = await authService.loginWithEmail(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+      if (success && authService.currentUser.value?.role == "student") {
+        Get.offAll(() => const StudentHomepage());
+      } else if (success) {
+        await authService.logout();
+        Get.snackbar(
+          'Access Denied',
+          'This account is not registered as student',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.black87,
+          colorText: Colors.white,
+        );
+      }
     }
   }
 
@@ -104,7 +119,7 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
                           "Sign in to access notes, papers & updates",
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.90),
+                            color: Colors.white.withValues(alpha: 0.90),
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),
@@ -123,11 +138,11 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
                                 TextFormField(
                                   onTapOutside: (event) =>
                                       FocusScope.of(context).unfocus(),
-                                  controller: _phoneController,
-                                  keyboardType: TextInputType.phone,
+                                  controller: _emailController,
+                                  keyboardType: TextInputType.emailAddress,
                                   decoration: InputDecoration(
-                                    labelText: 'Phone Number',
-                                    prefixIcon: const Icon(Icons.phone),
+                                    labelText: 'Email',
+                                    prefixIcon: const Icon(Icons.email),
                                     filled: true,
                                     fillColor: MyColors.surface1,
                                     border: OutlineInputBorder(
@@ -135,6 +150,12 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
                                       borderSide: BorderSide.none,
                                     ),
                                   ),
+                                  validator: (v) {
+                                    if (v == null || v.trim().isEmpty) {
+                                      return "Required";
+                                    }
+                                    return null;
+                                  },
                                 ),
                                 const SizedBox(height: 14),
                                 TextFormField(
@@ -143,7 +164,7 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
                                   controller: _passwordController,
                                   obscureText: _obscurePassword,
                                   decoration: InputDecoration(
-                                    labelText: 'Password (Register Number)',
+                                    labelText: 'Password',
                                     prefixIcon: const Icon(Icons.lock),
                                     filled: true,
                                     fillColor: MyColors.surface1,
@@ -164,50 +185,52 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
                                       ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 14),
-                                TextFormField(
-                                  onTapOutside: (event) =>
-                                      FocusScope.of(context).unfocus(),
-                                  controller: _accessIdController,
-                                  decoration: InputDecoration(
-                                    labelText: 'Access Id',
-                                    prefixIcon: const Icon(Icons.badge),
-                                    filled: true,
-                                    fillColor: MyColors.surface1,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: BorderSide.none,
-                                    ),
-                                  ),
+                                  validator: (v) {
+                                    if (v == null || v.isEmpty) {
+                                      return "Required";
+                                    }
+                                    return null;
+                                  },
                                 ),
                                 const SizedBox(height: 18),
-                                Container(
-                                  width: double.infinity,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    gradient: gradient,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.transparent,
-                                      shadowColor: Colors.transparent,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
+                                Obx(() {
+                                  final authService = Get.find<AuthService>();
+                                  return Container(
+                                    width: double.infinity,
+                                    height: 50,
+                                    decoration: BoxDecoration(
+                                      gradient: gradient,
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                    onPressed: _onLogin,
-                                    child: const Text(
-                                      'Login',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: MyColors.background,
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.transparent,
+                                        shadowColor: Colors.transparent,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
                                       ),
+                                      onPressed: authService.isLoading.value ? null : _onLogin,
+                                      child: authService.isLoading.value
+                                          ? const SizedBox(
+                                              height: 20,
+                                              width: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white,
+                                              ),
+                                            )
+                                          : const Text(
+                                              'Login',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                                color: MyColors.background,
+                                              ),
+                                            ),
                                     ),
-                                  ),
-                                ),
+                                  );
+                                }),
                                 const SizedBox(height: 6),
                                 TextButton(
                                   onPressed: _onChangePassword,
@@ -227,7 +250,7 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
                     "Use your official access details provided by the college.",
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.85),
+                      color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
