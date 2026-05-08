@@ -286,8 +286,6 @@ class _AccountCardState extends State<_AccountCard> {
                 if (u.designation != null)
                   _detailRow("Designation", u.designation!),
                 if (u.year != null) _detailRow("Year", u.year!),
-                if (u.accessKey != null && u.accessKey!.isNotEmpty)
-                  _detailRow("Access Key", u.accessKey!),
                 if (u.createdAt != null)
                   _detailRow(
                     "Created",

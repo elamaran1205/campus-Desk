@@ -33,22 +33,6 @@ class LostAndFoundModel {
     this.uploadedAt,
   });
 
-  LostAndFoundModel({
-    required this.id,
-    required this.staffName,
-    required this.description,
-    required this.reportCentre,
-    required this.imageName,
-    required this.imageUrl,
-    required this.createdAt,
-    this.uploadedByUid,
-    this.uploadedByName,
-    this.uploadedByDepartment,
-    this.uploadedByRole,
-    this.accessKey,
-    this.uploadedAt,
-  });
-
   factory LostAndFoundModel.fromFirestore(
     Map<String, dynamic> data,
     String id,

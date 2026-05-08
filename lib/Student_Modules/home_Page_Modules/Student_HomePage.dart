@@ -1,9 +1,11 @@
 import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_homePage.dart';
 import 'package:academic_project/Student_Modules/Lost_and_Found/lost_and_found_homePage.dart';
 import 'package:academic_project/Student_Modules/Question_Papers/QuestionPaper_homePage.dart';
+import 'package:academic_project/Student_Modules/Student_Profile/student_profile_page.dart';
 import 'package:academic_project/Student_Modules/Subject_Materials/subjectMaterial_homePage.dart';
 import 'package:academic_project/Student_Modules/Circulars/Circulars_homePage.dart';
 import 'package:academic_project/Student_Modules/home_Page_Modules/homePage_drawer.dart';
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/dashboard_stats_controller.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Utils/widgets/app_fields.dart';
@@ -26,6 +28,7 @@ class _StudentHomepageState extends State<StudentHomepage> {
   final DashboardStatsController statsController = Get.put(
     DashboardStatsController(),
   );
+  final AuthService _auth = Get.find<AuthService>();
 
   static const LinearGradient appBarColor = LinearGradient(
     colors: [Color(0xFFEF6C00), Color(0xFFFFA726)],
@@ -177,6 +180,38 @@ class _StudentHomepageState extends State<StudentHomepage> {
             ),
           ],
         ),
+        actions: [
+          Obx(() {
+            final user = _auth.currentUser.value;
+            return Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: GestureDetector(
+                onTap: () => Get.to(() => const StudentProfilePage()),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.2),
+                    image: user?.profileImageUrl != null
+                        ? DecorationImage(
+                            image: NetworkImage(user!.profileImageUrl!),
+                            fit: BoxFit.cover,
+                          )
+                        : null,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.4),
+                      width: 2,
+                    ),
+                  ),
+                  child: user?.profileImageUrl == null
+                      ? const Icon(Icons.person, size: 20, color: Colors.white)
+                      : null,
+                ),
+              ),
+            );
+          }),
+        ],
       ),
       drawer: studentHomePageDrawer(context),
       body: SingleChildScrollView(

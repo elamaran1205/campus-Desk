@@ -4,6 +4,7 @@ import 'package:academic_project/Student_Modules/Circulars/Model_Circular.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Utils/widgets/app_fields.dart';
 import 'package:academic_project/Utils/widgets/app_states.dart';
+import 'package:academic_project/Utils/widgets/favorite_button.dart';
 import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -209,7 +210,16 @@ class CircularsHomePage extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 8),
+                                FavoriteButton(
+                                  resourceId: c.id,
+                                  resourceType: "circular",
+                                  title: c.title,
+                                  fileUrl: c.fileUrl,
+                                  department: c.department,
+                                  uploadedByName: c.uploadedByName,
+                                  iconSize: 20,
+                                ),
+                                const SizedBox(width: 4),
                                 const Icon(
                                   Icons.arrow_forward_ios,
                                   size: 14,

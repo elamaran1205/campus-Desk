@@ -4,6 +4,7 @@ import 'package:academic_project/Student_Modules/Circulars/Controller_Circulars.
 import 'package:academic_project/Student_Modules/Circulars/Model_Circular.dart';
 import 'package:academic_project/Student_Modules/Common/file_viewer_page.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/widgets/favorite_button.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -45,6 +46,17 @@ class _CircularDetailPageState extends State<CircularDetailPage> {
           style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
         ),
         centerTitle: true,
+        actions: [
+          FavoriteButton(
+            resourceId: widget.circular.id,
+            resourceType: "circular",
+            title: widget.circular.title,
+            fileUrl: widget.circular.fileUrl,
+            department: widget.circular.department,
+            uploadedByName: widget.circular.uploadedByName,
+            iconSize: 22,
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -64,54 +76,12 @@ class _CircularDetailPageState extends State<CircularDetailPage> {
             /// Uploader Info
             if (widget.circular.uploadedByName != null) ...[
               const SizedBox(height: 16),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: MyColors.surface1,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "Uploaded by",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: MyColors.textSecondary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      widget.circular.uploadedByName ?? "",
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (widget.circular.uploadedByDepartment != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        widget.circular.uploadedByDepartment!,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: MyColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                    if (widget.circular.uploadedAt != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        "${widget.circular.uploadedAt!.day}/${widget.circular.uploadedAt!.month}/${widget.circular.uploadedAt!.year}",
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: MyColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+              _uploaderCard(
+                name: widget.circular.uploadedByName!,
+                department: widget.circular.uploadedByDepartment,
+                email: widget.circular.uploadedByEmail,
+                phone: widget.circular.uploadedByPhone,
+                date: widget.circular.uploadedAt,
               ),
             ],
             const SizedBox(height: 32),
@@ -214,6 +184,72 @@ class _CircularDetailPageState extends State<CircularDetailPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _uploaderCard({
+    required String name,
+    String? department,
+    String? email,
+    String? phone,
+    DateTime? date,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: MyColors.surface1,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "Uploaded by",
+            style: TextStyle(
+              fontSize: 12,
+              color: MyColors.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            name,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          if (department != null) ...[
+            const SizedBox(height: 4),
+            Text(department, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary)),
+          ],
+          if (email != null && email.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Icon(Icons.email_outlined, size: 12, color: MyColors.textSecondary),
+                const SizedBox(width: 4),
+                Expanded(child: Text(email, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary))),
+              ],
+            ),
+          ],
+          if (phone != null && phone.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                Icon(Icons.phone_outlined, size: 12, color: MyColors.textSecondary),
+                const SizedBox(width: 4),
+                Text(phone, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary)),
+              ],
+            ),
+          ],
+          if (date != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              "${date.day}/${date.month}/${date.year}",
+              style: const TextStyle(fontSize: 12, color: MyColors.textSecondary),
+            ),
+          ],
+        ],
       ),
     );
   }

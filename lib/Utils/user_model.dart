@@ -58,6 +58,7 @@ class UserModel {
     String? phoneNumber,
     String? department,
     String? designation,
+    String? year,
     String? profileImageUrl,
   }) {
     return UserModel(
@@ -68,7 +69,7 @@ class UserModel {
       role: role,
       department: department ?? this.department,
       designation: designation ?? this.designation,
-      year: year,
+      year: year ?? this.year,
       createdBy: createdBy,
       createdByFacultyUid: createdByFacultyUid,
       createdAt: createdAt,

@@ -3,11 +3,13 @@ import 'package:academic_project/Faculty_Modules/Add_Lost_and_Found/Add_LostAndF
 import 'package:academic_project/Faculty_Modules/Add_QustionPaper_Modules/Add_QuestionPaper_HomePage.dart';
 import 'package:academic_project/Faculty_Modules/Add_SubjectMaterial/Add_SubjectMaterial_HomePage.dart';
 import 'package:academic_project/Faculty_Modules/Add_Circular/Add_Circular_HomePage.dart';
+import 'package:academic_project/Faculty_Modules/Faculty_Profile/faculty_profile_page.dart';
 import 'package:academic_project/Faculty_Modules/HomePage_Modules/facultyHomePage_Drawer.dart';
 import 'package:academic_project/Faculty_Modules/Resource_Management/resource_management_page.dart';
 import 'package:academic_project/Faculty_Modules/Student_List/view_student_list_page.dart';
 import 'package:academic_project/SplashScreen_Modules/create_student_account.dart';
 
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/dashboard_stats_controller.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Utils/widgets/app_fields.dart';
@@ -30,6 +32,7 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
   final DashboardStatsController statsController = Get.put(
     DashboardStatsController(),
   );
+  final AuthService _auth = Get.find<AuthService>();
 
   static const LinearGradient _topBarGradient = LinearGradient(
     colors: [Color(0xFF1E3C72), Color(0xFF2A5298)],
@@ -213,6 +216,38 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
             ),
           ],
         ),
+        actions: [
+          Obx(() {
+            final user = _auth.currentUser.value;
+            return Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: GestureDetector(
+                onTap: () => Get.to(() => const FacultyProfilePage()),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.2),
+                    image: user?.profileImageUrl != null
+                        ? DecorationImage(
+                            image: NetworkImage(user!.profileImageUrl!),
+                            fit: BoxFit.cover,
+                          )
+                        : null,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.4),
+                      width: 2,
+                    ),
+                  ),
+                  child: user?.profileImageUrl == null
+                      ? const Icon(Icons.person, size: 20, color: Colors.white)
+                      : null,
+                ),
+              ),
+            );
+          }),
+        ],
       ),
       drawer: facultyHomePageDrawer(context),
 

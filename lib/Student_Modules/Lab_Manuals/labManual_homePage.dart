@@ -4,6 +4,7 @@ import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_model.dar
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Utils/widgets/app_fields.dart';
 import 'package:academic_project/Utils/widgets/app_states.dart';
+import 'package:academic_project/Utils/widgets/favorite_button.dart';
 import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -223,7 +224,16 @@ class LabmanualHomepage extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 8),
+                                FavoriteButton(
+                                  resourceId: manual.id,
+                                  resourceType: "lab_manual",
+                                  title: manual.labManualName,
+                                  fileUrl: manual.pdfUrl,
+                                  department: manual.department,
+                                  uploadedByName: manual.uploadedByName,
+                                  iconSize: 20,
+                                ),
+                                const SizedBox(width: 4),
                                 const Icon(
                                   Icons.arrow_forward_ios,
                                   size: 14,

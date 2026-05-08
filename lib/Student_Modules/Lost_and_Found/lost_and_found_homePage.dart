@@ -200,6 +200,60 @@ class _LostFoundCard extends StatelessWidget {
                     ],
                   ),
                 ),
+
+                /// Uploader info
+                if (post.uploadedByName != null) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: MyColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Uploaded by",
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: MyColors.textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          post.uploadedByName!,
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                        if (post.uploadedByDepartment != null)
+                          Text(post.uploadedByDepartment!, style: const TextStyle(fontSize: 11, color: MyColors.textSecondary)),
+                        if (post.uploadedByEmail != null && post.uploadedByEmail!.isNotEmpty)
+                          Row(
+                            children: [
+                              Icon(Icons.email_outlined, size: 11, color: MyColors.textSecondary),
+                              const SizedBox(width: 4),
+                              Expanded(child: Text(post.uploadedByEmail!, style: const TextStyle(fontSize: 11, color: MyColors.textSecondary))),
+                            ],
+                          ),
+                        if (post.uploadedByPhone != null && post.uploadedByPhone!.isNotEmpty)
+                          Row(
+                            children: [
+                              Icon(Icons.phone_outlined, size: 11, color: MyColors.textSecondary),
+                              const SizedBox(width: 4),
+                              Text(post.uploadedByPhone!, style: const TextStyle(fontSize: 11, color: MyColors.textSecondary)),
+                            ],
+                          ),
+                        if (post.uploadedAt != null)
+                          Text(
+                            "${post.uploadedAt!.day}/${post.uploadedAt!.month}/${post.uploadedAt!.year}",
+                            style: const TextStyle(fontSize: 11, color: MyColors.textSecondary),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

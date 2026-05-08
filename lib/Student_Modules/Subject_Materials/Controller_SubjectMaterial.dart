@@ -1,11 +1,9 @@
 import 'package:academic_project/Student_Modules/Subject_Materials/Model_SubjectMaterial.dart';
-import 'package:academic_project/Utils/auth_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 
 class ControllerSubjectmaterial extends GetxController {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
-  final AuthService _auth = Get.find<AuthService>();
 
   RxList<SubjectMaterialModel> allSubjectMaterials =
       <SubjectMaterialModel>[].obs;
@@ -31,7 +29,7 @@ class ControllerSubjectmaterial extends GetxController {
         .get();
 
     final data = snapshot.docs
-        .map((doc) => SubjectMaterialModel.fromFirestore(doc.data() as Map<String, dynamic>, doc.id))
+        .map((doc) => SubjectMaterialModel.fromFirestore(doc.data(), doc.id))
         .toList();
 
     allSubjectMaterials.assignAll(data);

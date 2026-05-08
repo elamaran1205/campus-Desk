@@ -41,7 +41,7 @@ class _ViewStudentListPageState extends State<ViewStudentListPage> {
       final snapshot = await _firestore
           .collection("users")
           .where("role", isEqualTo: "student")
-          .where("createdBy", isEqualTo: _auth.currentUid)
+          .where("createdByFacultyUid", isEqualTo: _auth.currentUid)
           .orderBy("createdAt", descending: true)
           .get();
 

@@ -99,10 +99,10 @@ class _ResourceManagementPageState extends State<ResourceManagementPage> {
     });
 
     try {
-      final accessKey = _auth.accessKey;
-      if (accessKey == null || accessKey.isEmpty) {
+      final uid = _auth.currentUid;
+      if (uid == null) {
         setState(() {
-          _error = "Access key not found. Please re-login.";
+          _error = "User not authenticated. Please re-login.";
           _isLoading = false;
         });
         return;
@@ -111,7 +111,7 @@ class _ResourceManagementPageState extends State<ResourceManagementPage> {
       final results = await Future.wait(
         _collections.map((c) => _firestore
             .collection(c)
-            .where("accessKey", isEqualTo: accessKey)
+            .where("uploadedByUid", isEqualTo: uid)
             .orderBy("uploadedAt", descending: true)
             .get()),
       );

@@ -74,8 +74,8 @@ class _CreateStudentAccountPageState extends State<CreateStudentAccountPage> {
       role: "student",
       department: selectedDepartment!,
       year: selectedYear,
-      accessKey: _authService.accessKey,
       createdBy: _authService.currentUid,
+      createdByFacultyUid: _authService.currentUid,
     );
 
     if (result.success) {

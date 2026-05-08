@@ -155,6 +155,7 @@ class AuthService extends GetxService {
     String? phoneNumber,
     String? department,
     String? designation,
+    String? year,
     String? profileImageUrl,
   }) async {
     isLoading.value = true;
@@ -170,6 +171,7 @@ class AuthService extends GetxService {
       if (phoneNumber != null) updates["phoneNumber"] = phoneNumber;
       if (department != null) updates["department"] = department;
       if (designation != null) updates["designation"] = designation;
+      if (year != null) updates["year"] = year;
       if (profileImageUrl != null) updates["profileImageUrl"] = profileImageUrl;
 
       if (updates.isEmpty) {

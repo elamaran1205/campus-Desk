@@ -1,11 +1,9 @@
 import 'package:academic_project/Student_Modules/Question_Papers/Model_QuestionPaper.dart';
-import 'package:academic_project/Utils/auth_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 
 class ControllerQuestionPapers extends GetxController {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
-  final AuthService _auth = Get.find<AuthService>();
 
   RxList<QuestionPaperModel> allQuestionPapers = <QuestionPaperModel>[].obs;
   RxList<QuestionPaperModel> filteredQuestionPapers =
@@ -24,19 +22,13 @@ class ControllerQuestionPapers extends GetxController {
 
   Future<void> fetchQuestionPapers() async {
     isLoading.value = true;
-    Query query = firestore
+    final snapshot = await firestore
         .collection("question_papers")
-        .orderBy("createdAt", descending: true);
-
-    final accessKey = _auth.accessKey;
-    if (accessKey != null && accessKey.isNotEmpty) {
-      query = query.where("accessKey", isEqualTo: accessKey);
-    }
-
-    final snapshot = await query.get();
+        .orderBy("createdAt", descending: true)
+        .get();
 
     final data = snapshot.docs
-        .map((doc) => QuestionPaperModel.fromFirestore(doc.data() as Map<String, dynamic>, doc.id))
+        .map((doc) => QuestionPaperModel.fromFirestore(doc.data(), doc.id))
         .toList();
 
     allQuestionPapers.assignAll(data);

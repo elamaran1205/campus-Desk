@@ -4,6 +4,7 @@ import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_controlle
 import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_model.dart';
 import 'package:academic_project/Student_Modules/Common/file_viewer_page.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/widgets/favorite_button.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -47,8 +48,18 @@ class _LabManualDetailPageState extends State<LabManualDetailPage> {
           style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
         ),
         centerTitle: true,
+        actions: [
+          FavoriteButton(
+            resourceId: widget.manual.id,
+            resourceType: "lab_manual",
+            title: widget.manual.labManualName,
+            fileUrl: widget.manual.pdfUrl,
+            department: widget.manual.department,
+            uploadedByName: widget.manual.uploadedByName,
+            iconSize: 22,
+          ),
+        ],
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -78,9 +89,11 @@ class _LabManualDetailPageState extends State<LabManualDetailPage> {
             /// Uploader Info
             if (widget.manual.uploadedByName != null)
               _uploaderCard(
-                widget.manual.uploadedByName!,
-                widget.manual.uploadedByDepartment,
-                widget.manual.uploadedAt,
+                name: widget.manual.uploadedByName!,
+                department: widget.manual.uploadedByDepartment,
+                email: widget.manual.uploadedByEmail,
+                phone: widget.manual.uploadedByPhone,
+                date: widget.manual.uploadedAt,
               ),
 
             const SizedBox(height: 32),
@@ -239,7 +252,13 @@ class _LabManualDetailPageState extends State<LabManualDetailPage> {
   }
 
   /// 👤 Uploader info card
-  Widget _uploaderCard(String name, String? department, DateTime? date) {
+  Widget _uploaderCard({
+    required String name,
+    String? department,
+    String? email,
+    String? phone,
+    DateTime? date,
+  }) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
@@ -259,29 +278,40 @@ class _LabManualDetailPageState extends State<LabManualDetailPage> {
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             name,
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           if (department != null) ...[
+            const SizedBox(height: 4),
+            Text(department, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary)),
+          ],
+          if (email != null && email.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Icon(Icons.email_outlined, size: 12, color: MyColors.textSecondary),
+                const SizedBox(width: 4),
+                Expanded(child: Text(email, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary))),
+              ],
+            ),
+          ],
+          if (phone != null && phone.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text(
-              department,
-              style: const TextStyle(
-                fontSize: 12,
-                color: MyColors.textSecondary,
-              ),
+            Row(
+              children: [
+                Icon(Icons.phone_outlined, size: 12, color: MyColors.textSecondary),
+                const SizedBox(width: 4),
+                Text(phone, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary)),
+              ],
             ),
           ],
           if (date != null) ...[
             const SizedBox(height: 2),
             Text(
               "${date.day}/${date.month}/${date.year}",
-              style: const TextStyle(
-                fontSize: 12,
-                color: MyColors.textSecondary,
-              ),
+              style: const TextStyle(fontSize: 12, color: MyColors.textSecondary),
             ),
           ],
         ],

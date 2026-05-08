@@ -1,11 +1,9 @@
 import 'package:academic_project/Student_Modules/Circulars/Model_Circular.dart';
-import 'package:academic_project/Utils/auth_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 
 class ControllerCirculars extends GetxController {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
-  final AuthService _auth = Get.find<AuthService>();
 
   RxList<CircularModel> allCirculars = <CircularModel>[].obs;
   RxList<CircularModel> filteredCirculars = <CircularModel>[].obs;
@@ -29,7 +27,7 @@ class ControllerCirculars extends GetxController {
         .get();
 
     final data = snapshot.docs
-        .map((doc) => CircularModel.fromFirestore(doc.data() as Map<String, dynamic>, doc.id))
+        .map((doc) => CircularModel.fromFirestore(doc.data(), doc.id))
         .toList();
 
     allCirculars.assignAll(data);

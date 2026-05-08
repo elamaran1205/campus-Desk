@@ -21,7 +21,6 @@ class _CreateFacultyAccountPageState extends State<CreateFacultyAccountPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _accessKeyController = TextEditingController();
 
   String? _selectedDepartment;
   String? _selectedDesignation;
@@ -58,7 +57,6 @@ class _CreateFacultyAccountPageState extends State<CreateFacultyAccountPage> {
     _emailController.dispose();
     _passwordController.dispose();
     _phoneController.dispose();
-    _accessKeyController.dispose();
     super.dispose();
   }
 
@@ -67,7 +65,6 @@ class _CreateFacultyAccountPageState extends State<CreateFacultyAccountPage> {
     _emailController.clear();
     _passwordController.clear();
     _phoneController.clear();
-    _accessKeyController.clear();
     setState(() {
       _selectedDepartment = null;
       _selectedDesignation = null;
@@ -93,7 +90,6 @@ class _CreateFacultyAccountPageState extends State<CreateFacultyAccountPage> {
       role: "faculty",
       department: _selectedDepartment!,
       designation: _selectedDesignation,
-      accessKey: _accessKeyController.text.trim(),
       createdBy: _authService.currentUid,
     );
 
@@ -233,17 +229,6 @@ class _CreateFacultyAccountPageState extends State<CreateFacultyAccountPage> {
                 value: _selectedDesignation,
                 items: _designations,
                 onChanged: (v) => setState(() => _selectedDesignation = v),
-              ),
-              const SizedBox(height: 14),
-              _buildTextField(
-                controller: _accessKeyController,
-                hint: "Access Key (cannot be changed later)",
-                icon: Icons.vpn_key,
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return "Required";
-                  if (v.trim().length < 3) return "At least 3 characters";
-                  return null;
-                },
               ),
               const SizedBox(height: 24),
               Obx(

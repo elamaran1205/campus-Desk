@@ -4,6 +4,7 @@ import 'package:academic_project/Student_Modules/Subject_Materials/Controller_Su
 import 'package:academic_project/Student_Modules/Subject_Materials/Model_SubjectMaterial.dart';
 import 'package:academic_project/Student_Modules/Common/file_viewer_page.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/widgets/favorite_button.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -48,6 +49,17 @@ class _SubjectMaterialDetailPageState extends State<SubjectMaterialDetailPage> {
           style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
         ),
         centerTitle: true,
+        actions: [
+          FavoriteButton(
+            resourceId: widget.manual.id,
+            resourceType: "subject_material",
+            title: widget.manual.subjectMaterialName,
+            fileUrl: widget.manual.pdfUrl,
+            department: widget.manual.department,
+            uploadedByName: widget.manual.uploadedByName,
+            iconSize: 22,
+          ),
+        ],
       ),
 
       body: SingleChildScrollView(
@@ -82,9 +94,11 @@ class _SubjectMaterialDetailPageState extends State<SubjectMaterialDetailPage> {
             /// Uploader Info
             if (widget.manual.uploadedByName != null)
               _uploaderCard(
-                widget.manual.uploadedByName!,
-                widget.manual.uploadedByDepartment,
-                widget.manual.uploadedAt,
+                name: widget.manual.uploadedByName!,
+                department: widget.manual.uploadedByDepartment,
+                email: widget.manual.uploadedByEmail,
+                phone: widget.manual.uploadedByPhone,
+                date: widget.manual.uploadedAt,
               ),
 
             const SizedBox(height: 32),
@@ -246,7 +260,13 @@ class _SubjectMaterialDetailPageState extends State<SubjectMaterialDetailPage> {
   }
 
   /// 👤 Uploader info card
-  Widget _uploaderCard(String name, String? department, DateTime? date) {
+  Widget _uploaderCard({
+    required String name,
+    String? department,
+    String? email,
+    String? phone,
+    DateTime? date,
+  }) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
@@ -266,20 +286,37 @@ class _SubjectMaterialDetailPageState extends State<SubjectMaterialDetailPage> {
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             name,
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           if (department != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              department,
-              style: const TextStyle(fontSize: 13, color: MyColors.textSecondary),
+            const SizedBox(height: 4),
+            Text(department, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary)),
+          ],
+          if (email != null && email.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Icon(Icons.email_outlined, size: 12, color: MyColors.textSecondary),
+                const SizedBox(width: 4),
+                Expanded(child: Text(email, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary))),
+              ],
+            ),
+          ],
+          if (phone != null && phone.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                Icon(Icons.phone_outlined, size: 12, color: MyColors.textSecondary),
+                const SizedBox(width: 4),
+                Text(phone, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary)),
+              ],
             ),
           ],
           if (date != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               "${date.day}/${date.month}/${date.year}",
               style: const TextStyle(fontSize: 12, color: MyColors.textSecondary),

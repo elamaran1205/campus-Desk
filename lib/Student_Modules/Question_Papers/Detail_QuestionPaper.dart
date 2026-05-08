@@ -4,6 +4,7 @@ import 'package:academic_project/Student_Modules/Question_Papers/Controller_Ques
 import 'package:academic_project/Student_Modules/Question_Papers/Model_QuestionPaper.dart';
 import 'package:academic_project/Student_Modules/Common/file_viewer_page.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/widgets/favorite_button.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -48,6 +49,17 @@ class _QuestionPaperDetailPageState extends State<QuestionPaperDetailPage> {
           style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
         ),
         centerTitle: true,
+        actions: [
+          FavoriteButton(
+            resourceId: widget.paper.id,
+            resourceType: "question_paper",
+            title: widget.paper.questionPaperTitle,
+            fileUrl: widget.paper.fileUrl,
+            department: widget.paper.department,
+            uploadedByName: widget.paper.uploadedByName,
+            iconSize: 22,
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -77,9 +89,11 @@ class _QuestionPaperDetailPageState extends State<QuestionPaperDetailPage> {
             /// Uploader Info
             if (widget.paper.uploadedByName != null)
               _uploaderCard(
-                widget.paper.uploadedByName!,
-                widget.paper.uploadedByDepartment,
-                widget.paper.uploadedAt,
+                name: widget.paper.uploadedByName!,
+                department: widget.paper.uploadedByDepartment,
+                email: widget.paper.uploadedByEmail,
+                phone: widget.paper.uploadedByPhone,
+                date: widget.paper.uploadedAt,
               ),
 
             const SizedBox(height: 32),
@@ -235,7 +249,13 @@ class _QuestionPaperDetailPageState extends State<QuestionPaperDetailPage> {
   }
 
   /// 👤 Uploader info card
-  Widget _uploaderCard(String name, String? department, DateTime? date) {
+  Widget _uploaderCard({
+    required String name,
+    String? department,
+    String? email,
+    String? phone,
+    DateTime? date,
+  }) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
@@ -255,20 +275,37 @@ class _QuestionPaperDetailPageState extends State<QuestionPaperDetailPage> {
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             name,
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           if (department != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              department,
-              style: const TextStyle(fontSize: 13, color: MyColors.textSecondary),
+            const SizedBox(height: 4),
+            Text(department, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary)),
+          ],
+          if (email != null && email.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Icon(Icons.email_outlined, size: 12, color: MyColors.textSecondary),
+                const SizedBox(width: 4),
+                Expanded(child: Text(email, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary))),
+              ],
+            ),
+          ],
+          if (phone != null && phone.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                Icon(Icons.phone_outlined, size: 12, color: MyColors.textSecondary),
+                const SizedBox(width: 4),
+                Text(phone, style: const TextStyle(fontSize: 12, color: MyColors.textSecondary)),
+              ],
             ),
           ],
           if (date != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               "${date.day}/${date.month}/${date.year}",
               style: const TextStyle(fontSize: 12, color: MyColors.textSecondary),

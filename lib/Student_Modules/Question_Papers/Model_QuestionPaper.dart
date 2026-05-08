@@ -43,27 +43,6 @@ class QuestionPaperModel {
     this.uploadedAt,
   });
 
-  QuestionPaperModel({
-    required this.id,
-    required this.staffName,
-    required this.department,
-    required this.semester,
-    required this.year,
-    required this.questionPaperTitle,
-    required this.subjectCode,
-    required this.fileName,
-    required this.fileUrl,
-    required this.fileType,
-    this.referenceName,
-    this.referenceUrl,
-    this.uploadedByUid,
-    this.uploadedByName,
-    this.uploadedByDepartment,
-    this.uploadedByRole,
-    this.accessKey,
-    this.uploadedAt,
-  });
-
   factory QuestionPaperModel.fromFirestore(
     Map<String, dynamic> data,
     String id,

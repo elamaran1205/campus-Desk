@@ -1,10 +1,8 @@
-import 'package:academic_project/Utils/auth_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 
 class DashboardStatsController extends GetxController {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
-  final AuthService authService = Get.find<AuthService>();
 
   final RxInt labManualsCount = 0.obs;
   final RxInt subjectMaterialsCount = 0.obs;
@@ -18,18 +16,8 @@ class DashboardStatsController extends GetxController {
     super.onInit();
   }
 
-  String? get _accessKey => authService.accessKey;
-
-  Future<int> _countWithAccessKey(String collection) async {
-    AggregateQuery query;
-    if (_accessKey != null && _accessKey!.isNotEmpty) {
-      query = firestore
-          .collection(collection)
-          .where("accessKey", isEqualTo: _accessKey)
-          .count();
-    } else {
-      query = firestore.collection(collection).count();
-    }
+  Future<int> _countAll(String collection) async {
+    final query = firestore.collection(collection).count();
     final snapshot = await query.get();
     return snapshot.count ?? 0;
   }
@@ -38,10 +26,10 @@ class DashboardStatsController extends GetxController {
     isLoading.value = true;
     try {
       final results = await Future.wait([
-        _countWithAccessKey("lab_manuals"),
-        _countWithAccessKey("subject_material"),
-        _countWithAccessKey("question_papers"),
-        _countWithAccessKey("circulars"),
+        _countAll("lab_manuals"),
+        _countAll("subject_material"),
+        _countAll("question_papers"),
+        _countAll("circulars"),
       ]);
 
       labManualsCount.value = results[0];
