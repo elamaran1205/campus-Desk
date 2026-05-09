@@ -9,6 +9,7 @@ class UserModel {
   final String department;
   final String? designation;
   final String? year;
+  final String? batch;
   final String? createdBy; // Who created this account (admin for faculty, faculty for student)
   final String? createdByFacultyUid; // Faculty UID who created this student account
   final DateTime? createdAt;
@@ -23,6 +24,7 @@ class UserModel {
     required this.department,
     this.designation,
     this.year,
+    this.batch,
     this.createdBy,
     this.createdByFacultyUid,
     this.createdAt,
@@ -45,6 +47,7 @@ class UserModel {
       department: data["department"] ?? "",
       designation: data["designation"],
       year: data["year"],
+      batch: data["batch"],
       createdBy: data["createdBy"],
       createdByFacultyUid: data["createdByFacultyUid"],
       createdAt: createdAt,
@@ -59,6 +62,7 @@ class UserModel {
     String? department,
     String? designation,
     String? year,
+    String? batch,
     String? profileImageUrl,
   }) {
     return UserModel(
@@ -70,6 +74,7 @@ class UserModel {
       department: department ?? this.department,
       designation: designation ?? this.designation,
       year: year ?? this.year,
+      batch: batch ?? this.batch,
       createdBy: createdBy,
       createdByFacultyUid: createdByFacultyUid,
       createdAt: createdAt,
@@ -87,6 +92,7 @@ class UserModel {
       "department": department,
       "designation": designation,
       "year": year,
+      "batch": batch,
       "createdBy": createdBy,
       "createdByFacultyUid": createdByFacultyUid,
       "createdAt": FieldValue.serverTimestamp(),

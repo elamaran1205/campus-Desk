@@ -1,6 +1,8 @@
 import 'package:academic_project/Faculty_Modules/Add_QustionPaper_Modules/Add_qpController.dart';
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
+import 'package:academic_project/Utils/widgets/year_picker_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -29,6 +31,19 @@ class _AddQuestionPaperHomePageState extends State<AddQuestionPaperHomePage> {
 
   String? selectedDepartment;
   String? selectedSemester;
+
+  @override
+  void initState() {
+    super.initState();
+    final auth = Get.find<AuthService>();
+    if (auth.currentName != null) {
+      staffNameController.text = auth.currentName!;
+    }
+    if (auth.currentDepartment != null &&
+        departments.contains(auth.currentDepartment)) {
+      selectedDepartment = auth.currentDepartment;
+    }
+  }
 
   final List<String> departments = [
     "Tamil",
@@ -99,22 +114,20 @@ class _AddQuestionPaperHomePageState extends State<AddQuestionPaperHomePage> {
               SlideFadeIn(
                 delay: const Duration(milliseconds: 90),
                 child: _buildDropdown(
-                  hint: "Semester",
+                  hint: "Semester (Optional)",
                   icon: Icons.school,
                   value: selectedSemester,
                   items: semesters,
                   onChanged: (v) => setState(() => selectedSemester = v),
+                  isRequired: false,
                 ),
               ),
               const SizedBox(height: 20),
 
               SlideFadeIn(
                 delay: const Duration(milliseconds: 120),
-                child: _buildTextField(
+                child: YearPickerField(
                   controller: yearController,
-                  hint: "Year",
-                  icon: Icons.calendar_today,
-                  keyboardType: TextInputType.number,
                 ),
               ),
               const SizedBox(height: 15),
@@ -215,7 +228,7 @@ class _AddQuestionPaperHomePageState extends State<AddQuestionPaperHomePage> {
                               controller.uploadQuestionPaper(
                                 staffName: staffNameController.text.trim(),
                                 department: selectedDepartment!,
-                                semester: selectedSemester!,
+                                semester: selectedSemester,
                                 year: yearController.text.trim(),
                                 questionPaperTitle: questionPaperController.text
                                     .trim(),
@@ -283,10 +296,11 @@ class _AddQuestionPaperHomePageState extends State<AddQuestionPaperHomePage> {
     required String? value,
     required List<String> items,
     required Function(String?) onChanged,
+    bool isRequired = true,
   }) {
     return DropdownButtonFormField<String>(
       initialValue: value,
-      validator: (value) => value == null ? "Required" : null,
+      validator: isRequired ? (value) => value == null ? "Required" : null : null,
       decoration: InputDecoration(
         prefixIcon: Icon(icon),
         labelText: hint,

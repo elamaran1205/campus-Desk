@@ -53,6 +53,7 @@ class AddCircularController extends GetxController {
   }
 
   Future<void> uploadCircular({
+    required String staffName,
     required String title,
     required String description,
     required String department,
@@ -84,6 +85,7 @@ class AddCircularController extends GetxController {
       final downloadUrl = await ref.getDownloadURL();
 
       await firestore.collection("circulars").add({
+        "staffName": staffName,
         "title": title,
         "description": description,
         "department": department,

@@ -1,6 +1,7 @@
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Utils/widgets/app_states.dart';
 import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
+import 'package:academic_project/Utils/widgets/status_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -15,6 +16,21 @@ class LostAndFoundPage extends StatelessWidget {
   final ControllerLostAndFound controller = Get.put(
     ControllerLostAndFound(),
   );
+
+  String _formatDateTime(DateTime? dt) {
+    if (dt == null) return "";
+    final months = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    final day = dt.day;
+    final month = months[dt.month - 1];
+    final year = dt.year;
+    final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
+    final minute = dt.minute.toString().padLeft(2, '0');
+    final ampm = dt.hour >= 12 ? "PM" : "AM";
+    return "$day $month $year • $hour:$minute $ampm";
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +72,7 @@ class LostAndFoundPage extends StatelessWidget {
                 final LostAndFoundModel post = controller.allPosts[index];
                 return SlideFadeIn(
                   delay: Duration(milliseconds: 40 + (index * 35)),
-                  child: _LostFoundCard(gradient: gradient, post: post),
+                  child: _LostFoundCard(gradient: gradient, post: post, formatDateTime: _formatDateTime),
                 );
               },
             ),
@@ -70,10 +86,12 @@ class LostAndFoundPage extends StatelessWidget {
 class _LostFoundCard extends StatelessWidget {
   final Gradient gradient;
   final LostAndFoundModel post;
+  final String Function(DateTime?) formatDateTime;
 
   const _LostFoundCard({
     required this.gradient,
     required this.post,
+    required this.formatDateTime,
   });
 
   @override
@@ -87,10 +105,11 @@ class _LostFoundCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 🔹 Header (like Insta)
+          // Header with avatar, title, status chip
           Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
@@ -98,30 +117,52 @@ class _LostFoundCard extends StatelessWidget {
                     gradient: gradient,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.campaign, color: Colors.white),
+                  child: const Icon(Icons.search, color: Colors.white, size: 20),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    post.staffName,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        post.title.isNotEmpty ? post.title : post.staffName,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF1C1C1C),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      StatusChip(status: post.status),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
 
-          // 🔹 Big image area (Insta-style)
+          // Date/time below header
+          if (post.uploadedAt != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+              child: Text(
+                formatDateTime(post.uploadedAt),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: MyColors.textSecondary,
+                ),
+              ),
+            ),
+
+          // Image
+          const SizedBox(height: 10),
           ClipRRect(
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(0),
               topRight: Radius.circular(0),
             ),
             child: AspectRatio(
-              aspectRatio: 1 / 1,
+              aspectRatio: 16 / 9,
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
@@ -158,21 +199,23 @@ class _LostFoundCard extends StatelessWidget {
             ),
           ),
 
-          // 🔹 Description + reporting info
+          // Description
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+            child: Text(
+              post.description,
+              style: const TextStyle(fontSize: 14, color: Colors.black87, height: 1.4),
+            ),
+          ),
+
+          // Info section
           Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  post.description,
-                  style: const TextStyle(fontSize: 14, color: Colors.black87),
-                ),
-
-                const SizedBox(height: 14),
-
-                // 📍 Reporting area
+                // Report Centre
                 Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.grey.withValues(alpha: 0.12),
@@ -181,29 +224,39 @@ class _LostFoundCard extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.location_on,
-                        size: 18,
-                        color: Colors.grey,
-                      ),
+                      const Icon(Icons.location_on, size: 18, color: Colors.grey),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
-                          "Report Centre:\n${post.reportCentre}",
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Colors.black54,
-                            height: 1.4,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "Report Centre",
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: MyColors.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              post.reportCentre,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black87,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                /// Uploader info
+                // Uploader info
                 if (post.uploadedByName != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
@@ -215,7 +268,7 @@ class _LostFoundCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          "Uploaded by",
+                          "Posted by",
                           style: TextStyle(
                             fontSize: 11,
                             color: MyColors.textSecondary,
@@ -225,30 +278,43 @@ class _LostFoundCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           post.uploadedByName!,
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1C1C1C),
+                          ),
                         ),
                         if (post.uploadedByDepartment != null)
-                          Text(post.uploadedByDepartment!, style: const TextStyle(fontSize: 11, color: MyColors.textSecondary)),
+                          Text(
+                            post.uploadedByDepartment!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: MyColors.textSecondary,
+                            ),
+                          ),
                         if (post.uploadedByEmail != null && post.uploadedByEmail!.isNotEmpty)
                           Row(
                             children: [
-                              Icon(Icons.email_outlined, size: 11, color: MyColors.textSecondary),
+                              Icon(Icons.email_outlined, size: 12, color: MyColors.textSecondary),
                               const SizedBox(width: 4),
-                              Expanded(child: Text(post.uploadedByEmail!, style: const TextStyle(fontSize: 11, color: MyColors.textSecondary))),
+                              Expanded(
+                                child: Text(
+                                  post.uploadedByEmail!,
+                                  style: const TextStyle(fontSize: 12, color: MyColors.textSecondary),
+                                ),
+                              ),
                             ],
                           ),
                         if (post.uploadedByPhone != null && post.uploadedByPhone!.isNotEmpty)
                           Row(
                             children: [
-                              Icon(Icons.phone_outlined, size: 11, color: MyColors.textSecondary),
+                              Icon(Icons.phone_outlined, size: 12, color: MyColors.textSecondary),
                               const SizedBox(width: 4),
-                              Text(post.uploadedByPhone!, style: const TextStyle(fontSize: 11, color: MyColors.textSecondary)),
+                              Text(
+                                post.uploadedByPhone!,
+                                style: const TextStyle(fontSize: 12, color: MyColors.textSecondary),
+                              ),
                             ],
-                          ),
-                        if (post.uploadedAt != null)
-                          Text(
-                            "${post.uploadedAt!.day}/${post.uploadedAt!.month}/${post.uploadedAt!.year}",
-                            style: const TextStyle(fontSize: 11, color: MyColors.textSecondary),
                           ),
                       ],
                     ),

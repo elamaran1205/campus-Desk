@@ -1,6 +1,8 @@
 import 'package:academic_project/Faculty_Modules/Add_SubjectMaterial/addSubject_Controller.dart';
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
+import 'package:academic_project/Utils/widgets/year_picker_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -23,13 +25,26 @@ class _AddSubjectmaterialHomepageState
   // Controllers
   final TextEditingController staffNameController = TextEditingController();
   final TextEditingController yearController = TextEditingController();
-  final TextEditingController labManualController = TextEditingController();
+  final TextEditingController subjectNameController = TextEditingController();
   final TextEditingController refLinkNameController = TextEditingController();
   final TextEditingController refLinkController = TextEditingController();
   final TextEditingController subjectCodeController = TextEditingController();
 
   String? selectedDepartment;
   String? selectedSemester;
+
+  @override
+  void initState() {
+    super.initState();
+    final auth = Get.find<AuthService>();
+    if (auth.currentName != null) {
+      staffNameController.text = auth.currentName!;
+    }
+    if (auth.currentDepartment != null &&
+        departments.contains(auth.currentDepartment)) {
+      selectedDepartment = auth.currentDepartment;
+    }
+  }
 
   final List<String> departments = [
     "Tamil",
@@ -53,7 +68,7 @@ class _AddSubjectmaterialHomepageState
   void dispose() {
     staffNameController.dispose();
     yearController.dispose();
-    labManualController.dispose();
+    subjectNameController.dispose();
     refLinkNameController.dispose();
     refLinkController.dispose();
     subjectCodeController.dispose();
@@ -116,31 +131,27 @@ class _AddSubjectmaterialHomepageState
               SlideFadeIn(
                 delay: const Duration(milliseconds: 90),
                 child: _buildDropdown(
-                  hint: "Semester",
+                  hint: "Semester (Optional)",
                   icon: Icons.school,
                   value: selectedSemester,
                   items: semesters,
                   onChanged: (v) => setState(() => selectedSemester = v),
+                  isRequired: false,
                 ),
               ),
               const SizedBox(height: 20),
 
               SlideFadeIn(
                 delay: const Duration(milliseconds: 120),
-                child: _buildTextField(
-                  controller: yearController,
-                  hint: "Year",
-                  icon: Icons.calendar_today,
-                  keyboardType: TextInputType.number,
-                ),
+                child: YearPickerField(controller: yearController),
               ),
               const SizedBox(height: 15),
 
               SlideFadeIn(
                 delay: const Duration(milliseconds: 150),
                 child: _buildTextField(
-                  controller: labManualController,
-                  hint: "Lab Manual Name",
+                  controller: subjectNameController,
+                  hint: "Subject Name",
                   icon: Icons.menu_book,
                 ),
               ),
@@ -158,33 +169,33 @@ class _AddSubjectmaterialHomepageState
                 delay: const Duration(milliseconds: 210),
                 child: _gradientCard(
                   child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "Optional",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        color: Colors.grey,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        "Optional",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: Colors.grey,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
+                      const SizedBox(height: 8),
 
-                    _buildTextField(
-                      controller: refLinkNameController,
-                      hint: "Reference Link Name",
-                      icon: Icons.text_fields,
-                      isRequired: false,
-                    ),
-                    const SizedBox(height: 15),
+                      _buildTextField(
+                        controller: refLinkNameController,
+                        hint: "Reference Link Name",
+                        icon: Icons.text_fields,
+                        isRequired: false,
+                      ),
+                      const SizedBox(height: 15),
 
-                    _buildTextField(
-                      controller: refLinkController,
-                      hint: "Reference Link",
-                      icon: Icons.link,
-                      isRequired: false,
-                    ),
-                  ],
-                ),
+                      _buildTextField(
+                        controller: refLinkController,
+                        hint: "Reference Link",
+                        icon: Icons.link,
+                        isRequired: false,
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
@@ -196,44 +207,47 @@ class _AddSubjectmaterialHomepageState
                 return SlideFadeIn(
                   delay: const Duration(milliseconds: 240),
                   child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Show PDF name if added
-                    if (pdfFile != null)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.picture_as_pdf, color: Colors.red),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                pdfFile.path.split('/').last,
-                                overflow: TextOverflow.ellipsis,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Show PDF name if added
+                      if (pdfFile != null)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.picture_as_pdf,
+                                color: Colors.red,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  pdfFile.path.split('/').last,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      if (pdfFile != null) const SizedBox(height: 10),
+
+                      // Add / Change PDF button
+                      OutlinedButton.icon(
+                        onPressed: controller.addPdf,
+                        icon: const Icon(Icons.picture_as_pdf),
+                        label: Text(pdfFile == null ? "Add PDF" : "Change PDF"),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 50),
                         ),
                       ),
-
-                    if (pdfFile != null) const SizedBox(height: 10),
-
-                    // Add / Change PDF button
-                    OutlinedButton.icon(
-                      onPressed: controller.addPdf,
-                      icon: const Icon(Icons.picture_as_pdf),
-                      label: Text(pdfFile == null ? "Add PDF" : "Change PDF"),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 50),
-                      ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
                 );
               }),
 
@@ -253,9 +267,10 @@ class _AddSubjectmaterialHomepageState
                         controller.uploadSubjectMaterial(
                           staffName: staffNameController.text.trim(),
                           department: selectedDepartment!,
-                          semester: selectedSemester!,
+                          semester: selectedSemester,
                           year: yearController.text.trim(),
-                          subjectMaterialName: labManualController.text.trim(),
+                          subjectMaterialName: subjectNameController.text
+                              .trim(),
                           subjectCode: subjectCodeController.text.trim(),
                           refrenceLinkName: refLinkNameController.text.trim(),
                           referenceLink: refLinkController.text.trim(),
@@ -322,10 +337,13 @@ class _AddSubjectmaterialHomepageState
     required String? value,
     required List<String> items,
     required Function(String?) onChanged,
+    bool isRequired = true,
   }) {
     return DropdownButtonFormField<String>(
       initialValue: value,
-      validator: (value) => value == null ? "Required" : null,
+      validator: isRequired
+          ? (value) => value == null ? "Required" : null
+          : null,
       decoration: InputDecoration(
         prefixIcon: Icon(icon),
         labelText: hint,

@@ -27,8 +27,9 @@ class FacultyHomepage extends StatefulWidget {
 }
 
 class _FacultyHomepageState extends State<FacultyHomepage> {
-  late List<Subject> allSubjects;
-  late List<Subject> filteredSubjects;
+  late List<Subject> _resourceSubjects;
+  late List<Subject> _managementSubjects;
+  String _searchQuery = "";
   final DashboardStatsController statsController = Get.put(
     DashboardStatsController(),
   );
@@ -44,7 +45,12 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
   void initState() {
     super.initState();
 
-    allSubjects = [
+    // Fetch counts filtered by this faculty's uploads
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      statsController.fetchAllCounts(uid: _auth.currentUid);
+    });
+
+    _resourceSubjects = [
       Subject(
         title: "Lab Manuals",
         imagePath: "assets/Scard/lab.png",
@@ -129,6 +135,9 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
           );
         },
       ),
+    ];
+
+    _managementSubjects = [
       Subject(
         title: "Create Student",
         imagePath: "assets/Scard/sub.png",
@@ -161,19 +170,16 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
       ),
     ];
 
-    // initially show all subjects
-    filteredSubjects = List.from(allSubjects);
   }
 
   void searchSubjects(String query) {
-    setState(() {
-      filteredSubjects = allSubjects
-          .where(
-            (subject) =>
-                subject.title.toLowerCase().contains(query.toLowerCase()),
-          )
-          .toList();
-    });
+    setState(() => _searchQuery = query.trim().toLowerCase());
+  }
+
+  List<Subject> _filterSubjects(List<Subject> subjects) {
+    if (_searchQuery.isEmpty) return subjects;
+    return subjects.where((s) =>
+        s.title.toLowerCase().contains(_searchQuery)).toList();
   }
 
   @override
@@ -296,33 +302,19 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
               ),
             ),
 
-            /// Module Grid
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
-              child: GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 1.1,
-                ),
-                itemCount: filteredSubjects.length,
-                itemBuilder: (context, index) {
-                  final subject = filteredSubjects[index];
-                  return SlideFadeIn(
-                    delay: Duration(milliseconds: 60 + (index * 35)),
-                    child: SubjectCard(
-                      title: subject.title,
-                      imagePath: subject.imagePath,
-                      gradient: subject.gradient,
-                      ontap: subject.ontap,
-                    ),
-                  );
-                },
-              ),
+            /// Module Grid — Sectioned
+            _buildSection(
+              title: "Resource Upload Center",
+              subjects: _filterSubjects(_resourceSubjects),
+              baseDelay: 60,
             ),
+            if (_searchQuery.isEmpty || _filterSubjects(_managementSubjects).isNotEmpty)
+              _buildSection(
+                title: "Management Tools",
+                subjects: _filterSubjects(_managementSubjects),
+                baseDelay: 80,
+              ),
+            const SizedBox(height: 30),
           ],
         ),
       ),
@@ -351,6 +343,60 @@ class _FacultyHomepageState extends State<FacultyHomepage> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSection({
+    required String title,
+    required List<Subject> subjects,
+    required int baseDelay,
+  }) {
+    if (subjects.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: SlideFadeIn(
+            delay: Duration(milliseconds: baseDelay - 20),
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: MyColors.textPrimary,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+          child: SlideFadeIn(
+            delay: Duration(milliseconds: baseDelay),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                childAspectRatio: 1.1,
+              ),
+              itemCount: subjects.length,
+              itemBuilder: (context, index) {
+                final subject = subjects[index];
+                return SubjectCard(
+                  title: subject.title,
+                  imagePath: subject.imagePath,
+                  gradient: subject.gradient,
+                  ontap: subject.ontap,
+                );
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 

@@ -46,7 +46,7 @@ class AddLabManualController extends GetxController {
   Future<void> uploadLabManual({
     required String staffName,
     required String department,
-    required String semester,
+    String? semester,
     required String year,
     required String labManualName,
     required String subjectCode,

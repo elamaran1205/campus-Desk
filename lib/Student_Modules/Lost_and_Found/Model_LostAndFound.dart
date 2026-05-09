@@ -2,9 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class LostAndFoundModel {
   final String id;
+  final String title;
   final String staffName;
   final String description;
   final String reportCentre;
+  final String status;
   final String imageName;
   final String imageUrl;
   final DateTime? createdAt;
@@ -18,9 +20,11 @@ class LostAndFoundModel {
 
   LostAndFoundModel({
     required this.id,
+    required this.title,
     required this.staffName,
     required this.description,
     required this.reportCentre,
+    required this.status,
     required this.imageName,
     required this.imageUrl,
     required this.createdAt,
@@ -51,9 +55,11 @@ class LostAndFoundModel {
 
     return LostAndFoundModel(
       id: id,
+      title: data["title"] ?? "",
       staffName: data["staffName"] ?? "",
       description: data["description"] ?? "",
       reportCentre: data["reportCentre"] ?? "",
+      status: data["status"] ?? "Lost",
       imageName: data["image"]?["name"] ?? "",
       imageUrl: data["image"]?["url"] ?? "",
       createdAt: createdAt,

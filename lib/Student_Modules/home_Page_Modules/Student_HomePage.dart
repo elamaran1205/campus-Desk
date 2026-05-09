@@ -39,6 +39,11 @@ class _StudentHomepageState extends State<StudentHomepage> {
   void initState() {
     super.initState();
 
+    // Fetch global counts (no uid filter — all faculty uploads)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      statsController.fetchAllCounts();
+    });
+
     allSubjects = [
       Subject(
         title: "Lab Manuals",

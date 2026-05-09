@@ -1,6 +1,8 @@
 import 'package:academic_project/Faculty_Modules/Add_Circular/Add_Circular_Controller.dart';
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
+import 'package:academic_project/Utils/widgets/year_picker_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -20,8 +22,22 @@ class _AddCircularHomePageState extends State<AddCircularHomePage> {
   final TextEditingController titleController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController yearController = TextEditingController();
+  final TextEditingController staffNameController = TextEditingController();
 
   String? selectedDepartment;
+
+  @override
+  void initState() {
+    super.initState();
+    final auth = Get.find<AuthService>();
+    if (auth.currentName != null) {
+      staffNameController.text = auth.currentName!;
+    }
+    if (auth.currentDepartment != null &&
+        departments.contains(auth.currentDepartment)) {
+      selectedDepartment = auth.currentDepartment;
+    }
+  }
 
   final List<String> departments = [
     "General",
@@ -39,6 +55,15 @@ class _AddCircularHomePageState extends State<AddCircularHomePage> {
     "BBA",
     "BCom",
   ];
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    descriptionController.dispose();
+    yearController.dispose();
+    staffNameController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +91,15 @@ class _AddCircularHomePageState extends State<AddCircularHomePage> {
           child: Column(
             children: [
               SlideFadeIn(
+                child: _buildTextField(
+                  controller: staffNameController,
+                  hint: "Staff Name",
+                  icon: Icons.person,
+                ),
+              ),
+              const SizedBox(height: 15),
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 30),
                 child: _buildTextField(
                   controller: titleController,
                   hint: "Circular Title",
@@ -96,11 +130,8 @@ class _AddCircularHomePageState extends State<AddCircularHomePage> {
               const SizedBox(height: 20),
               SlideFadeIn(
                 delay: const Duration(milliseconds: 120),
-                child: _buildTextField(
+                child: YearPickerField(
                   controller: yearController,
-                  hint: "Year",
-                  icon: Icons.calendar_today,
-                  keyboardType: TextInputType.number,
                 ),
               ),
               const SizedBox(height: 20),
@@ -108,7 +139,7 @@ class _AddCircularHomePageState extends State<AddCircularHomePage> {
                 final file = controller.selectedFile.value;
 
                 return SlideFadeIn(
-                  delay: const Duration(milliseconds: 150),
+                  delay: const Duration(milliseconds: 180),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -171,6 +202,7 @@ class _AddCircularHomePageState extends State<AddCircularHomePage> {
                         : () {
                             if (_formKey.currentState!.validate()) {
                               controller.uploadCircular(
+                                staffName: staffNameController.text.trim(),
                                 title: titleController.text.trim(),
                                 description: descriptionController.text.trim(),
                                 department: selectedDepartment ?? "General",

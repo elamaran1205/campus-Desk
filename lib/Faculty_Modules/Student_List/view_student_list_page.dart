@@ -24,40 +24,81 @@ class _ViewStudentListPageState extends State<ViewStudentListPage> {
   String _searchQuery = "";
   bool _isLoading = true;
   bool? _hasError;
+  bool _listenerStarted = false;
 
   @override
   void initState() {
     super.initState();
-    _fetchStudents();
+    // Don't start the snapshot listener until we have a valid faculty UID.
+    // Use a reactive worker that fires when the auth state is ready.
+    _startListenerWhenReady();
   }
 
-  Future<void> _fetchStudents() async {
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  /// Waits for a valid authenticated faculty UID before starting the
+  /// real-time snapshot listener.  This prevents the "No students" bug
+  /// that occurs when the listener fires before the faculty session is
+  /// fully restored after creating a student account.
+  void _startListenerWhenReady() {
+    final uid = _auth.currentUid;
+    if (uid != null && !_listenerStarted) {
+      _listenStudents(uid);
+      return;
+    }
+
+    // UID not ready yet — wait for auth state to stabilise.
     setState(() {
       _isLoading = true;
       _hasError = null;
     });
 
-    try {
-      final snapshot = await _firestore
-          .collection("users")
-          .where("role", isEqualTo: "student")
-          .where("createdByFacultyUid", isEqualTo: _auth.currentUid)
-          .orderBy("createdAt", descending: true)
-          .get();
+    _auth.currentUser.listen((user) {
+      if (user != null && !_listenerStarted) {
+        _listenStudents(user.uid);
+      }
+    });
+  }
 
-      _students = snapshot.docs
-          .map((doc) => UserModel.fromFirestore(
-                doc.data(),
-                doc.id,
-              ))
-          .toList();
-      _filteredStudents = List.from(_students);
-      _hasError = false;
-    } catch (_) {
-      _hasError = true;
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+  /// Listen to real-time snapshot so newly created students appear
+  /// immediately without requiring a page reload.
+  void _listenStudents(String uid) {
+    _listenerStarted = true;
+    setState(() {
+      _isLoading = true;
+      _hasError = null;
+    });
+
+    _firestore
+        .collection("users")
+        .where("role", isEqualTo: "student")
+        .where("createdByFacultyUid", isEqualTo: uid)
+        .orderBy("createdAt", descending: true)
+        .snapshots()
+        .listen(
+      (snapshot) {
+        if (!mounted) return;
+        _students = snapshot.docs
+            .map((doc) => UserModel.fromFirestore(doc.data(), doc.id))
+            .toList();
+        _filteredStudents = List.from(_students);
+        _applyFilter();
+        setState(() {
+          _isLoading = false;
+          _hasError = false;
+        });
+      },
+      onError: (e) {
+        if (!mounted) return;
+        setState(() {
+          _hasError = true;
+          _isLoading = false;
+        });
+      },
+    );
   }
 
   void _onSearch(String query) {
@@ -213,7 +254,7 @@ class _ViewStudentListPageState extends State<ViewStudentListPage> {
             ),
             const SizedBox(height: 16),
             ElevatedButton(
-              onPressed: _fetchStudents,
+              onPressed: _startListenerWhenReady,
               child: const Text("Retry"),
             ),
           ],
@@ -368,6 +409,7 @@ class _StudentCardState extends State<_StudentCard> {
                 _detailRow("Email", s.email),
                 _detailRow("Phone", s.phoneNumber),
                 if (s.year != null) _detailRow("Year", s.year!),
+                if (s.batch != null) _detailRow("Batch", s.batch!),
                 if (s.createdAt != null)
                   _detailRow(
                     "Created",

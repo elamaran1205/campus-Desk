@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/user_model.dart';
 import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -19,13 +20,38 @@ class _FacultyProfilePageState extends State<FacultyProfilePage> {
 
   late TextEditingController _nameController;
   late TextEditingController _phoneController;
-  late TextEditingController _departmentController;
-  late TextEditingController _designationController;
   late TextEditingController _emailController;
 
+  String? _selectedDepartment;
+  String? _selectedDesignation;
   File? _selectedImage;
   bool _isUploading = false;
   bool _isSaving = false;
+
+  static const List<String> _departments = [
+    "Tamil",
+    "English",
+    "History",
+    "Economics",
+    "Commerce",
+    "Business Administration",
+    "Mathematics",
+    "Physics",
+    "Chemistry",
+    "Computer Science",
+    "Computer Applications",
+    "BBA",
+    "BCom",
+  ];
+
+  static const List<String> _designations = [
+    "Professor",
+    "Associate Professor",
+    "Assistant Professor",
+    "Lecturer",
+    "Senior Lecturer",
+    "HOD",
+  ];
 
   @override
   void initState() {
@@ -33,17 +59,29 @@ class _FacultyProfilePageState extends State<FacultyProfilePage> {
     final user = _auth.currentUser.value;
     _nameController = TextEditingController(text: user?.name ?? "");
     _phoneController = TextEditingController(text: user?.phoneNumber ?? "");
-    _departmentController = TextEditingController(text: user?.department ?? "");
-    _designationController = TextEditingController(text: user?.designation ?? "");
     _emailController = TextEditingController(text: user?.email ?? "");
+    _syncDropdownsFromUser(user);
+  }
+
+  /// Returns null if [value] is null, empty, or not in [items] — prevents
+  /// DropdownButton assertion crashes from invalid initial values.
+  String? _safeDropdownValue(String? value, List<String> items) {
+    if (value == null || value.isEmpty) return null;
+    return items.contains(value) ? value : null;
+  }
+
+  /// Refresh dropdown state from the current UserModel.
+  void _syncDropdownsFromUser(UserModel? user) {
+    setState(() {
+      _selectedDepartment = _safeDropdownValue(user?.department, _departments);
+      _selectedDesignation = _safeDropdownValue(user?.designation, _designations);
+    });
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
-    _departmentController.dispose();
-    _designationController.dispose();
     _emailController.dispose();
     super.dispose();
   }
@@ -90,8 +128,8 @@ class _FacultyProfilePageState extends State<FacultyProfilePage> {
     final result = await _auth.updateProfile(
       name: _nameController.text.trim(),
       phoneNumber: _phoneController.text.trim(),
-      department: _departmentController.text.trim(),
-      designation: _designationController.text.trim(),
+      department: _selectedDepartment,
+      designation: _selectedDesignation,
       profileImageUrl: imageUrl,
     );
 
@@ -105,6 +143,7 @@ class _FacultyProfilePageState extends State<FacultyProfilePage> {
         backgroundColor: const Color(0xFF2E7D32),
         colorText: Colors.white,
       );
+      _syncDropdownsFromUser(_auth.currentUser.value);
       setState(() => _selectedImage = null);
     } else {
       Get.snackbar(
@@ -302,8 +341,9 @@ class _FacultyProfilePageState extends State<FacultyProfilePage> {
 
                 SlideFadeIn(
                   delay: const Duration(milliseconds: 120),
-                  child: TextFormField(
-                    controller: _departmentController,
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey('dept_${_selectedDepartment ?? "null"}'),
+                    initialValue: _selectedDepartment,
                     decoration: InputDecoration(
                       labelText: "Department",
                       prefixIcon: const Icon(Icons.apartment),
@@ -314,8 +354,12 @@ class _FacultyProfilePageState extends State<FacultyProfilePage> {
                         borderSide: BorderSide.none,
                       ),
                     ),
+                    items: _departments
+                        .map((d) => DropdownMenuItem(value: d, child: Text(d)))
+                        .toList(),
+                    onChanged: (v) => setState(() => _selectedDepartment = v),
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return "Required";
+                      if (v == null || v.isEmpty) return "Required";
                       return null;
                     },
                   ),
@@ -324,8 +368,9 @@ class _FacultyProfilePageState extends State<FacultyProfilePage> {
 
                 SlideFadeIn(
                   delay: const Duration(milliseconds: 140),
-                  child: TextFormField(
-                    controller: _designationController,
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey('desig_${_selectedDesignation ?? "null"}'),
+                    initialValue: _selectedDesignation,
                     decoration: InputDecoration(
                       labelText: "Designation",
                       prefixIcon: const Icon(Icons.work),
@@ -336,8 +381,12 @@ class _FacultyProfilePageState extends State<FacultyProfilePage> {
                         borderSide: BorderSide.none,
                       ),
                     ),
+                    items: _designations
+                        .map((d) => DropdownMenuItem(value: d, child: Text(d)))
+                        .toList(),
+                    onChanged: (v) => setState(() => _selectedDesignation = v),
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return "Required";
+                      if (v == null || v.isEmpty) return "Required";
                       return null;
                     },
                   ),

@@ -42,9 +42,11 @@ class AddLostAndFoundController extends GetxController {
   }
 
   Future<void> uploadLostAndFound({
+    required String title,
     required String staffName,
     required String description,
     required String reportCentre,
+    required String status,
   }) async {
     if (selectedImage.value == null) {
       Get.snackbar("Image Required", "Please add an image");
@@ -71,9 +73,11 @@ class AddLostAndFoundController extends GetxController {
       final downloadUrl = await ref.getDownloadURL();
 
       await firestore.collection("lost_and_found").add({
+        "title": title,
         "staffName": staffName,
         "description": description,
         "reportCentre": reportCentre,
+        "status": status,
         "image": {
           "name": selectedImageName.value,
           "url": downloadUrl,

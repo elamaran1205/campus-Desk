@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
+import 'package:academic_project/Utils/user_model.dart';
 import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -23,16 +24,23 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
 
   String? _selectedDepartment;
   String? _selectedYear;
+  String? _selectedBatch;
   File? _selectedImage;
   bool _isUploading = false;
   bool _isSaving = false;
 
   static const List<String> _years = [
-    "I Year",
-    "II Year",
-    "III Year",
-    "IV Year",
-    "V Year",
+    "I",
+    "II",
+    "III",
+    "IV",
+  ];
+
+  static const List<String> _batches = [
+    "2022",
+    "2023",
+    "2024",
+    "2025",
   ];
 
   static const List<String> _departments = [
@@ -58,8 +66,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
     _nameController = TextEditingController(text: user?.name ?? "");
     _phoneController = TextEditingController(text: user?.phoneNumber ?? "");
     _emailController = TextEditingController(text: user?.email ?? "");
-    _selectedDepartment = _safeDropdownValue(user?.department, _departments);
-    _selectedYear = _safeDropdownValue(user?.year, _years);
+    _syncDropdownsFromUser(user);
   }
 
   /// Returns null if [value] is null, empty, or not in [items] — prevents
@@ -67,6 +74,16 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   String? _safeDropdownValue(String? value, List<String> items) {
     if (value == null || value.isEmpty) return null;
     return items.contains(value) ? value : null;
+  }
+
+  /// Refresh dropdown state from the current UserModel.
+  /// Called during init and after a successful save.
+  void _syncDropdownsFromUser(UserModel? user) {
+    setState(() {
+      _selectedDepartment = _safeDropdownValue(user?.department, _departments);
+      _selectedYear = _safeDropdownValue(user?.year, _years);
+      _selectedBatch = _safeDropdownValue(user?.batch, _batches);
+    });
   }
 
   @override
@@ -120,6 +137,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
       phoneNumber: _phoneController.text.trim(),
       department: _selectedDepartment,
       year: _selectedYear,
+      batch: _selectedBatch,
       profileImageUrl: imageUrl,
     );
 
@@ -133,6 +151,8 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
         backgroundColor: const Color(0xFF2E7D32),
         colorText: Colors.white,
       );
+      // Re-sync dropdowns from refreshed Firestore data
+      _syncDropdownsFromUser(_auth.currentUser.value);
       setState(() => _selectedImage = null);
     } else {
       Get.snackbar(
@@ -174,22 +194,6 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
           return const Center(child: CircularProgressIndicator());
         }
 
-        // Re-validate dropdown values every time user data changes
-        // so a fresh Firestore fetch can't sneak in an invalid value.
-        final safeDept = _safeDropdownValue(user.department, _departments);
-        final safeYear = _safeDropdownValue(user.year, _years);
-        if (safeDept != _selectedDepartment || safeYear != _selectedYear) {
-          // Schedule outside build to avoid setState during build
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              setState(() {
-                _selectedDepartment = safeDept;
-                _selectedYear = safeYear;
-              });
-            }
-          });
-        }
-
         return SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Form(
@@ -210,7 +214,9 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                             shape: BoxShape.circle,
                             color: MyColors.surface1,
                             border: Border.all(
-                              color: const Color(0xFFEF6C00).withValues(alpha: 0.3),
+                              color: const Color(
+                                0xFFEF6C00,
+                              ).withValues(alpha: 0.3),
                               width: 3,
                             ),
                             image: _selectedImage != null
@@ -219,13 +225,16 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                     fit: BoxFit.cover,
                                   )
                                 : (user.profileImageUrl != null
-                                    ? DecorationImage(
-                                        image: NetworkImage(user.profileImageUrl!),
-                                        fit: BoxFit.cover,
-                                      )
-                                    : null),
+                                      ? DecorationImage(
+                                          image: NetworkImage(
+                                            user.profileImageUrl!,
+                                          ),
+                                          fit: BoxFit.cover,
+                                        )
+                                      : null),
                           ),
-                          child: (_selectedImage == null &&
+                          child:
+                              (_selectedImage == null &&
                                   user.profileImageUrl == null)
                               ? const Icon(
                                   Icons.person,
@@ -349,6 +358,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                 SlideFadeIn(
                   delay: const Duration(milliseconds: 120),
                   child: DropdownButtonFormField<String>(
+                    key: ValueKey('dept_${_selectedDepartment ?? "null"}'),
                     initialValue: _selectedDepartment,
                     decoration: InputDecoration(
                       labelText: "Department",
@@ -361,10 +371,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                       ),
                     ),
                     items: _departments
-                        .map((d) => DropdownMenuItem(
-                              value: d,
-                              child: Text(d),
-                            ))
+                        .map((d) => DropdownMenuItem(value: d, child: Text(d)))
                         .toList(),
                     onChanged: (v) => setState(() => _selectedDepartment = v),
                     validator: (v) {
@@ -379,6 +386,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                 SlideFadeIn(
                   delay: const Duration(milliseconds: 140),
                   child: DropdownButtonFormField<String>(
+                    key: ValueKey('year_${_selectedYear ?? "null"}'),
                     initialValue: _selectedYear,
                     decoration: InputDecoration(
                       labelText: "Year",
@@ -391,12 +399,37 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                       ),
                     ),
                     items: _years
-                        .map((y) => DropdownMenuItem(
-                              value: y,
-                              child: Text(y),
-                            ))
+                        .map((y) => DropdownMenuItem(value: y, child: Text(y)))
                         .toList(),
                     onChanged: (v) => setState(() => _selectedYear = v),
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty) return "Required";
+                      return null;
+                    },
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // Editable Batch (dropdown)
+                SlideFadeIn(
+                  delay: const Duration(milliseconds: 160),
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey('batch_${_selectedBatch ?? "null"}'),
+                    initialValue: _selectedBatch,
+                    decoration: InputDecoration(
+                      labelText: "Batch",
+                      prefixIcon: const Icon(Icons.date_range),
+                      filled: true,
+                      fillColor: MyColors.surface1,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    items: _batches
+                        .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+                        .toList(),
+                    onChanged: (v) => setState(() => _selectedBatch = v),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return "Required";
                       return null;
@@ -407,7 +440,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
 
                 // Read-only info: Role
                 SlideFadeIn(
-                  delay: const Duration(milliseconds: 160),
+                  delay: const Duration(milliseconds: 180),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
@@ -417,7 +450,11 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.badge, size: 20, color: MyColors.textSecondary),
+                        const Icon(
+                          Icons.badge,
+                          size: 20,
+                          color: MyColors.textSecondary,
+                        ),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,7 +485,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                 // Created date
                 if (user.createdAt != null)
                   SlideFadeIn(
-                    delay: const Duration(milliseconds: 180),
+                    delay: const Duration(milliseconds: 200),
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
@@ -458,7 +495,11 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_today, size: 20, color: MyColors.textSecondary),
+                          const Icon(
+                            Icons.calendar_today,
+                            size: 20,
+                            color: MyColors.textSecondary,
+                          ),
                           const SizedBox(width: 12),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -489,7 +530,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
 
                 // Save button
                 SlideFadeIn(
-                  delay: const Duration(milliseconds: 200),
+                  delay: const Duration(milliseconds: 220),
                   child: Container(
                     width: double.infinity,
                     height: 50,

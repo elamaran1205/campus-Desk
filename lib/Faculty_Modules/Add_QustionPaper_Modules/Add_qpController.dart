@@ -58,7 +58,7 @@ class AddQuestionPaperController extends GetxController {
   Future<void> uploadQuestionPaper({
     required String staffName,
     required String department,
-    required String semester,
+    String? semester,
     required String year,
     required String questionPaperTitle,
     required String subjectCode,

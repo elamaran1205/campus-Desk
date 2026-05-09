@@ -1,4 +1,4 @@
-import 'package:academic_project/SplashScreen_Modules/user_type.dart';
+import 'package:academic_project/SplashScreen_Modules/admin_login_page.dart';
 import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:flutter/material.dart';
@@ -103,7 +103,7 @@ class _CreateFacultyAccountPageState extends State<CreateFacultyAccountPage> {
         textColor: Colors.white,
         fontSize: 14,
       );
-      Get.offAll(() => const UserType());
+      Get.offAll(() => const AdminDashboardPage());
     } else if (result.error != null) {
       _showError(result.error!);
     }
@@ -297,7 +297,8 @@ class _CreateFacultyAccountPageState extends State<CreateFacultyAccountPage> {
           borderSide: BorderSide.none,
         ),
       ),
-      validator: validator ??
+      validator:
+          validator ??
           (v) {
             if (v == null || v.trim().isEmpty) return "Required";
             return null;
@@ -313,6 +314,7 @@ class _CreateFacultyAccountPageState extends State<CreateFacultyAccountPage> {
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
+      key: ValueKey('${hint}_$value'),
       initialValue: value,
       isExpanded: true,
       decoration: InputDecoration(

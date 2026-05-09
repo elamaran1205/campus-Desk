@@ -1,7 +1,17 @@
+import 'package:academic_project/Student_Modules/Circulars/Detail_Circular.dart';
+import 'package:academic_project/Student_Modules/Circulars/Model_Circular.dart';
+import 'package:academic_project/Student_Modules/Common/file_viewer_page.dart';
+import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_DetailPage.dart';
+import 'package:academic_project/Student_Modules/Lab_Manuals/labManual_model.dart';
+import 'package:academic_project/Student_Modules/Question_Papers/Detail_QuestionPaper.dart';
+import 'package:academic_project/Student_Modules/Question_Papers/Model_QuestionPaper.dart';
+import 'package:academic_project/Student_Modules/Subject_Materials/Detail_SubjectMaterial.dart';
+import 'package:academic_project/Student_Modules/Subject_Materials/Model_SubjectMaterial.dart';
 import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Utils/widgets/app_states.dart';
 import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
+import 'package:academic_project/Utils/widgets/status_chip.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +49,7 @@ class _ResourceManagementPageState extends State<ResourceManagementPage> {
   bool _isLoading = true;
   String? _error;
   final Set<String> _deletingIds = {};
+  final Set<String> _updatingStatusIds = {};
 
   static const _collections = [
     "lab_manuals",
@@ -108,28 +119,53 @@ class _ResourceManagementPageState extends State<ResourceManagementPage> {
         return;
       }
 
-      final results = await Future.wait(
-        _collections.map((c) => _firestore
-            .collection(c)
-            .where("uploadedByUid", isEqualTo: uid)
-            .orderBy("uploadedAt", descending: true)
-            .get()),
-      );
-
       final groups = <_ResourceGroup>[];
-      for (int i = 0; i < _collections.length; i++) {
-        final docs = results[i].docs;
-        if (docs.isNotEmpty) {
-          final meta = _groupMeta[_collections[i]]!;
-          groups.add(_ResourceGroup(
-            title: meta.title,
-            icon: meta.icon,
-            gradient: meta.gradient,
-            collection: _collections[i],
-            docs: docs,
-          ));
+
+      await Future.wait(_collections.map((c) async {
+        try {
+          final snapshot = await _firestore
+              .collection(c)
+              .where("uploadedByUid", isEqualTo: uid)
+              .orderBy("uploadedAt", descending: true)
+              .get();
+
+          if (snapshot.docs.isNotEmpty) {
+            groups.add(_ResourceGroup(
+              title: _groupMeta[c]!.title,
+              icon: _groupMeta[c]!.icon,
+              gradient: _groupMeta[c]!.gradient,
+              collection: c,
+              docs: snapshot.docs,
+            ));
+          }
+        } catch (e) {
+          final msg = e.toString();
+          if (msg.contains("index") || msg.contains("FAILED_PRECONDITION")) {
+            final snapshot = await _firestore
+                .collection(c)
+                .where("uploadedByUid", isEqualTo: uid)
+                .get();
+            snapshot.docs.sort(
+              (a, b) {
+                final aTime = _extractTimestamp(a.data()["uploadedAt"]);
+                final bTime = _extractTimestamp(b.data()["uploadedAt"]);
+                return bTime.compareTo(aTime);
+              },
+            );
+            if (snapshot.docs.isNotEmpty) {
+              groups.add(_ResourceGroup(
+                title: _groupMeta[c]!.title,
+                icon: _groupMeta[c]!.icon,
+                gradient: _groupMeta[c]!.gradient,
+                collection: c,
+                docs: snapshot.docs,
+              ));
+            }
+          } else {
+            rethrow;
+          }
         }
-      }
+      }));
 
       setState(() {
         _groups = groups;
@@ -137,14 +173,24 @@ class _ResourceManagementPageState extends State<ResourceManagementPage> {
       });
     } catch (e) {
       setState(() {
-        _error = "Failed to load resources: $e";
+        _error = "Failed to load resources. If indexes are still building, "
+            "please wait a few minutes and retry.\n\n$e";
         _isLoading = false;
       });
     }
   }
 
+  int _extractTimestamp(dynamic value) {
+    if (value is Timestamp) return value.millisecondsSinceEpoch;
+    if (value is DateTime) return value.millisecondsSinceEpoch;
+    return 0;
+  }
+
+  String _resourceTitle(String collection, Map<String, dynamic> data) {
+    return _ResourceGroupCard.resourceTitle(collection, data);
+  }
+
   String _extractUrl(Map<String, dynamic> data) {
-    // Check all possible URL field patterns
     final file = data["file"];
     if (file is Map) {
       final url = file["url"];
@@ -165,12 +211,54 @@ class _ResourceManagementPageState extends State<ResourceManagementPage> {
     return "";
   }
 
+  Future<void> _updateStatus(
+    String collection,
+    QueryDocumentSnapshot doc,
+    String newStatus,
+  ) async {
+    if (collection != "lost_and_found") return;
+
+    setState(() => _updatingStatusIds.add(doc.id));
+
+    try {
+      await _firestore.collection(collection).doc(doc.id).update({
+        "status": newStatus,
+      });
+
+      // Update local state immediately
+      setState(() {
+        final data = doc.data() as Map<String, dynamic>;
+        data["status"] = newStatus;
+        _updatingStatusIds.remove(doc.id);
+      });
+
+      if (mounted) {
+        Get.snackbar(
+          "Status Updated",
+          "Changed to $newStatus",
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFF2E7D32),
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      setState(() => _updatingStatusIds.remove(doc.id));
+      Get.snackbar(
+        "Error",
+        "Failed to update status: $e",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFB71C1C),
+        colorText: Colors.white,
+      );
+    }
+  }
+
   Future<void> _deleteResource(
     String collection,
     QueryDocumentSnapshot doc,
   ) async {
     final data = doc.data() as Map<String, dynamic>;
-    final title = data["title"] ?? data["name"] ?? "Untitled";
+    final title = _resourceTitle(collection, data);
     final url = _extractUrl(data);
 
     final confirmed = await Get.dialog<bool>(
@@ -234,20 +322,15 @@ class _ResourceManagementPageState extends State<ResourceManagementPage> {
     setState(() => _deletingIds.add(doc.id));
 
     try {
-      // Delete from Firebase Storage if URL exists
       if (url.isNotEmpty) {
         try {
           final storageRef = _storage.refFromURL(url);
           await storageRef.delete();
-        } catch (_) {
-          // If Storage delete fails, still proceed to delete Firestore doc
-        }
+        } catch (_) {}
       }
 
-      // Delete Firestore document
       await _firestore.collection(collection).doc(doc.id).delete();
 
-      // Update local state
       setState(() {
         _deletingIds.remove(doc.id);
         for (final group in _groups) {
@@ -359,7 +442,9 @@ class _ResourceManagementPageState extends State<ResourceManagementPage> {
           child: _ResourceGroupCard(
             group: group,
             deletingIds: _deletingIds,
+            updatingStatusIds: _updatingStatusIds,
             onDelete: _deleteResource,
+            onUpdateStatus: _updateStatus,
           ),
         );
       },
@@ -382,13 +467,108 @@ class _ResourceGroupMeta {
 class _ResourceGroupCard extends StatelessWidget {
   final _ResourceGroup group;
   final Set<String> deletingIds;
+  final Set<String> updatingStatusIds;
   final Future<void> Function(String collection, QueryDocumentSnapshot doc) onDelete;
+  final Future<void> Function(String collection, QueryDocumentSnapshot doc, String newStatus) onUpdateStatus;
 
   const _ResourceGroupCard({
     required this.group,
     required this.deletingIds,
+    required this.updatingStatusIds,
     required this.onDelete,
+    required this.onUpdateStatus,
   });
+
+  static const List<String> _statusOptions = ["Lost", "Found", "Claimed"];
+
+  static String resourceTitle(String collection, Map<String, dynamic> data) {
+    switch (collection) {
+      case "lab_manuals":
+        return data["labManualName"] as String? ?? data["title"] as String? ?? "Untitled";
+      case "subject_material":
+        return data["subjectMaterialName"] as String? ?? data["title"] as String? ?? "Untitled";
+      case "question_papers":
+        return data["questionPaperTitle"] as String? ?? data["title"] as String? ?? "Untitled";
+      case "circulars":
+        return data["title"] as String? ?? "Untitled";
+      case "lost_and_found":
+        return data["title"] as String? ?? "Untitled";
+      default:
+        return data["title"] as String? ?? data["name"] as String? ?? "Untitled";
+    }
+  }
+
+  static String resourceSubjectCode(String collection, Map<String, dynamic> data) {
+    if (collection == "lab_manuals" ||
+        collection == "subject_material" ||
+        collection == "question_papers") {
+      return data["subjectCode"] as String? ?? "";
+    }
+    return "";
+  }
+
+  static String resourceDescription(String collection, Map<String, dynamic> data) {
+    if (collection == "circulars" || collection == "lost_and_found") {
+      return data["description"] as String? ?? "";
+    }
+    return "";
+  }
+
+  static String extractFileName(Map<String, dynamic> data) {
+    for (final key in ["file", "pdf", "image"]) {
+      final entry = data[key];
+      if (entry is Map) {
+        final name = entry["name"];
+        if (name is String && name.isNotEmpty) return name;
+      }
+    }
+    return "";
+  }
+
+  static String extractFileUrl(Map<String, dynamic> data) {
+    for (final key in ["file", "pdf", "image"]) {
+      final entry = data[key];
+      if (entry is Map) {
+        final url = entry["url"];
+        if (url is String && url.isNotEmpty) return url;
+      }
+    }
+    final directUrl = data["url"];
+    if (directUrl is String && directUrl.isNotEmpty) return directUrl;
+    return "";
+  }
+
+  static String extractFileType(Map<String, dynamic> data) {
+    for (final key in ["file", "image"]) {
+      final entry = data[key];
+      if (entry is Map) {
+        final type = entry["type"];
+        if (type is String && type.isNotEmpty) return type;
+      }
+    }
+    // pdf type is implied for the "pdf" key
+    if (data["pdf"] is Map) return "pdf";
+    // infer from url extension
+    final url = extractFileUrl(data);
+    if (url.toLowerCase().contains(".pdf")) return "pdf";
+    return "image";
+  }
+
+  static String formatTimestamp(Timestamp? ts) {
+    if (ts == null) return "";
+    final dt = ts.toDate();
+    final months = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    final day = dt.day;
+    final month = months[dt.month - 1];
+    final year = dt.year;
+    final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
+    final minute = dt.minute.toString().padLeft(2, '0');
+    final ampm = dt.hour >= 12 ? "PM" : "AM";
+    return "$day $month $year • $hour:$minute $ampm";
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -428,8 +608,19 @@ class _ResourceGroupCard extends StatelessWidget {
           // Items
           ...group.docs.map((doc) {
             final data = doc.data() as Map<String, dynamic>;
-            final title = data["title"] ?? data["name"] ?? "Untitled";
+            final title = resourceTitle(group.collection, data);
+            final fileUrl = extractFileUrl(data);
+            final fileName = extractFileName(data);
             final isDeleting = deletingIds.contains(doc.id);
+            final isLostFound = group.collection == "lost_and_found";
+            final currentStatus = data["status"] as String? ?? "Lost";
+            final department = data["department"] as String?;
+            final year = data["year"] as String?;
+            final semester = data["semester"] as String?;
+            final staffName = data["staffName"] as String?;
+            final uploadedAt = data["uploadedAt"] as Timestamp?;
+            final subjectCode = resourceSubjectCode(group.collection, data);
+            final description = resourceDescription(group.collection, data);
 
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -440,60 +631,262 @@ class _ResourceGroupCard extends StatelessWidget {
                   ),
                 ),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
+                  // Title row with status chip
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
                           title,
                           style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        if (data["description"] != null &&
-                            (data["description"] as String).isNotEmpty)
+                      ),
+                      if (isLostFound) ...[
+                        const SizedBox(width: 8),
+                        StatusChip(status: currentStatus),
+                      ],
+                    ],
+                  ),
+
+                  // Subject Code + Description for circulars/lost
+                  if (subjectCode.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Row(
+                        children: [
+                          Icon(Icons.tag, size: 13, color: MyColors.textSecondary),
+                          const SizedBox(width: 4),
                           Text(
-                            data["description"],
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            "Code: $subjectCode",
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: MyColors.textSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  // Description (circulars / lost & found)
+                  if (description.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: MyColors.textSecondary,
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+
+                  // Metadata row: Department, Year, Semester
+                  if (department != null || year != null || semester != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          if (department != null) _metaChip(department, Icons.apartment),
+                          if (year != null) _metaChip(year, Icons.calendar_today),
+                          if (semester != null) _metaChip("Sem $semester", Icons.school),
+                        ],
+                      ),
+                    ),
+
+                  // Staff name
+                  if (staffName != null && staffName.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Row(
+                        children: [
+                          Icon(Icons.person_outline, size: 13, color: MyColors.textSecondary),
+                          const SizedBox(width: 4),
+                          Text(
+                            staffName,
                             style: const TextStyle(
                               fontSize: 12,
                               color: MyColors.textSecondary,
                             ),
                           ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: isDeleting
-                        ? const Center(
-                            child: SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                          )
-                        : IconButton(
-                            onPressed: () => onDelete(group.collection, doc),
-                            icon: const Icon(
-                              Icons.delete_outline,
-                              color: Color(0xFFB71C1C),
-                              size: 20,
-                            ),
-                            padding: EdgeInsets.zero,
-                            style: IconButton.styleFrom(
-                              backgroundColor: const Color(0xFFB71C1C).withValues(alpha: 0.1),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+
+                  // File name
+                  if (fileName.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          Icon(Icons.insert_drive_file_outlined, size: 13, color: MyColors.textSecondary),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              fileName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: MyColors.textSecondary,
                               ),
                             ),
                           ),
+                        ],
+                      ),
+                    ),
+
+                  // Upload date
+                  if (uploadedAt != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          Icon(Icons.access_time, size: 13, color: MyColors.textSecondary),
+                          const SizedBox(width: 4),
+                          Text(
+                            formatTimestamp(uploadedAt),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: MyColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  // Lost & Found status chips
+                  if (isLostFound)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Row(
+                        children: [
+                          ..._statusOptions.map((status) {
+                            final isActive = currentStatus == status;
+                            final isLoading = updatingStatusIds.contains(doc.id);
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: InkWell(
+                                onTap: isLoading
+                                    ? null
+                                    : () => onUpdateStatus(
+                                          group.collection,
+                                          doc,
+                                          status,
+                                        ),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isActive
+                                        ? _chipColor(status).withValues(alpha: 0.15)
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: isActive
+                                          ? _chipColor(status)
+                                          : Colors.grey.shade300,
+                                    ),
+                                  ),
+                                  child: isLoading
+                                      ? const SizedBox(
+                                          width: 12,
+                                          height: 12,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 1.5,
+                                          ),
+                                        )
+                                      : Text(
+                                          status,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: isActive
+                                                ? _chipColor(status)
+                                                : Colors.grey.shade500,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+
+                  // Action buttons: View + Delete
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        // View button
+                        if (fileUrl.isNotEmpty)
+                          SizedBox(
+                            height: 32,
+                            child: OutlinedButton.icon(
+                              onPressed: () => _openDetailPage(
+                                group.collection,
+                                data,
+                                doc.id,
+                                title,
+                                fileUrl,
+                                group.gradient,
+                              ),
+                              icon: const Icon(Icons.visibility_outlined, size: 16),
+                              label: const Text("View", style: TextStyle(fontSize: 12)),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            ),
+                          ),
+                        const SizedBox(width: 8),
+                        // Delete button
+                        SizedBox(
+                          width: 32,
+                          height: 32,
+                          child: isDeleting
+                              ? const Center(
+                                  child: SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  ),
+                                )
+                              : IconButton(
+                                  onPressed: () => onDelete(group.collection, doc),
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: Color(0xFFB71C1C),
+                                    size: 18,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: const Color(0xFFB71C1C).withValues(alpha: 0.1),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -502,5 +895,82 @@ class _ResourceGroupCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _openDetailPage(
+    String collection,
+    Map<String, dynamic> data,
+    String docId,
+    String title,
+    String fileUrl,
+    Gradient gradient,
+  ) {
+    switch (collection) {
+      case "lab_manuals":
+        final model = LabManualModel.fromFirestore(data, docId);
+        Get.to(() => LabManualDetailPage(manual: model, gradient: gradient));
+        break;
+      case "subject_material":
+        final model = SubjectMaterialModel.fromFirestore(data, docId);
+        Get.to(() => SubjectMaterialDetailPage(manual: model, gradient: gradient));
+        break;
+      case "question_papers":
+        final model = QuestionPaperModel.fromFirestore(data, docId);
+        Get.to(() => QuestionPaperDetailPage(paper: model, gradient: gradient));
+        break;
+      case "circulars":
+        final model = CircularModel.fromFirestore(data, docId);
+        Get.to(() => CircularDetailPage(circular: model, gradient: gradient));
+        break;
+      case "lost_and_found":
+        Get.to(() => FileViewerPage(
+              title: title,
+              url: fileUrl,
+              fileType: extractFileType(data),
+            ));
+        break;
+      default:
+        if (fileUrl.isNotEmpty) {
+          Get.to(() => FileViewerPage(title: title, url: fileUrl));
+        }
+    }
+  }
+
+  Widget _metaChip(String label, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: Colors.grey.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 11, color: MyColors.textSecondary),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              color: MyColors.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _chipColor(String status) {
+    switch (status.toLowerCase()) {
+      case "lost":
+        return const Color(0xFFE65100);
+      case "found":
+        return const Color(0xFF2E7D32);
+      case "claimed":
+        return const Color(0xFF1565C0);
+      default:
+        return Colors.grey;
+    }
   }
 }

@@ -15,6 +15,12 @@ class AuthService extends GetxService {
   final RxBool isLoggedIn = false.obs;
   final RxBool isLoading = false.obs;
 
+  /// Stored creator credentials so we can restore the admin/faculty session
+  /// after creating another user via createUserWithEmailAndPassword
+  /// (which would otherwise replace the current session).
+  String? _creatorEmail;
+  String? _creatorPassword;
+
   @override
   void onInit() {
     super.onInit();
@@ -45,6 +51,10 @@ class AuthService extends GetxService {
         email: email.trim(),
         password: password,
       );
+      // Save creator credentials so we can restore this session
+      // after creating subordinate accounts (faculty creates student, etc.).
+      _creatorEmail = email.trim();
+      _creatorPassword = password;
       await fetchUserProfile(cred.user!.uid);
       isLoading.value = false;
       return true;
@@ -73,6 +83,11 @@ class AuthService extends GetxService {
 
   /// Creates a Firebase Auth account + Firestore profile.
   /// Returns `{success, error}` where error is null on success.
+  ///
+  /// IMPORTANT: `createUserWithEmailAndPassword` silently replaces the
+  /// current Firebase Auth session.  After the new account is written to
+  /// Firestore we immediately re-authenticate as the creator (admin /
+  /// faculty) so the caller's session is preserved.
   Future<({bool success, String? error})> createUserAccount({
     required String name,
     required String email,
@@ -82,6 +97,7 @@ class AuthService extends GetxService {
     required String department,
     String? designation,
     String? year,
+    String? batch,
     String? createdBy,
     String? createdByFacultyUid,
   }) async {
@@ -102,6 +118,7 @@ class AuthService extends GetxService {
         department: department,
         designation: designation,
         year: year,
+        batch: batch,
         createdBy: createdBy,
         createdByFacultyUid: createdByFacultyUid,
       );
@@ -110,6 +127,17 @@ class AuthService extends GetxService {
           .collection("users")
           .doc(uid)
           .set(userModel.toFirestore());
+
+      // Restore the creator's session (createUserWithEmailAndPassword
+      // replaced it with the newly created user).
+      if (_creatorEmail != null && _creatorPassword != null) {
+        await _auth.signInWithEmailAndPassword(
+          email: _creatorEmail!,
+          password: _creatorPassword!,
+        );
+        // Refresh local state with the creator's Firestore profile.
+        await fetchUserProfile(_auth.currentUser!.uid);
+      }
 
       isLoading.value = false;
       return (success: true, error: null);
@@ -156,6 +184,7 @@ class AuthService extends GetxService {
     String? department,
     String? designation,
     String? year,
+    String? batch,
     String? profileImageUrl,
   }) async {
     isLoading.value = true;
@@ -172,6 +201,7 @@ class AuthService extends GetxService {
       if (department != null) updates["department"] = department;
       if (designation != null) updates["designation"] = designation;
       if (year != null) updates["year"] = year;
+      if (batch != null) updates["batch"] = batch;
       if (profileImageUrl != null) updates["profileImageUrl"] = profileImageUrl;
 
       if (updates.isEmpty) {
@@ -221,6 +251,8 @@ class AuthService extends GetxService {
   }
 
   Future<void> logout() async {
+    _creatorEmail = null;
+    _creatorPassword = null;
     await _auth.signOut();
     currentUser.value = null;
     isLoggedIn.value = false;

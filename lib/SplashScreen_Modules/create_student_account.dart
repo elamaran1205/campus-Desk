@@ -23,6 +23,7 @@ class _CreateStudentAccountPageState extends State<CreateStudentAccountPage> {
 
   String? selectedDepartment;
   String? selectedYear;
+  String? selectedBatch;
   bool _obscurePassword = true;
 
   final List<String> departments = [
@@ -41,9 +42,18 @@ class _CreateStudentAccountPageState extends State<CreateStudentAccountPage> {
     "BCom",
   ];
 
-  final List<String> years = [
-    for (int y = DateTime.now().year - 4; y <= DateTime.now().year; y++)
-      y.toString(),
+  static const List<String> years = [
+    "I",
+    "II",
+    "III",
+    "IV",
+  ];
+
+  static const List<String> batches = [
+    "2022",
+    "2023",
+    "2024",
+    "2025",
   ];
 
   @override
@@ -65,6 +75,10 @@ class _CreateStudentAccountPageState extends State<CreateStudentAccountPage> {
       Get.snackbar("Required", "Please select a year");
       return;
     }
+    if (selectedBatch == null) {
+      Get.snackbar("Required", "Please select a batch");
+      return;
+    }
 
     final result = await _authService.createUserAccount(
       name: nameController.text.trim(),
@@ -74,6 +88,7 @@ class _CreateStudentAccountPageState extends State<CreateStudentAccountPage> {
       role: "student",
       department: selectedDepartment!,
       year: selectedYear,
+      batch: selectedBatch,
       createdBy: _authService.currentUid,
       createdByFacultyUid: _authService.currentUid,
     );
@@ -188,10 +203,18 @@ class _CreateStudentAccountPageState extends State<CreateStudentAccountPage> {
               const SizedBox(height: 14),
               _buildDropdown(
                 hint: "Year",
-                icon: Icons.calendar_today,
+                icon: Icons.school,
                 value: selectedYear,
                 items: years,
                 onChanged: (v) => setState(() => selectedYear = v),
+              ),
+              const SizedBox(height: 14),
+              _buildDropdown(
+                hint: "Batch",
+                icon: Icons.date_range,
+                value: selectedBatch,
+                items: batches,
+                onChanged: (v) => setState(() => selectedBatch = v),
               ),
               const SizedBox(height: 24),
               Obx(
@@ -274,6 +297,7 @@ class _CreateStudentAccountPageState extends State<CreateStudentAccountPage> {
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
+      key: ValueKey('${hint}_$value'),
       initialValue: value,
       isExpanded: true,
       decoration: InputDecoration(

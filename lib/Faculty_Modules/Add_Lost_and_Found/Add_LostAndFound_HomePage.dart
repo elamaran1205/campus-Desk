@@ -1,4 +1,5 @@
 import 'package:academic_project/Faculty_Modules/Add_Lost_and_Found/Add_LostAndFound_Controller.dart';
+import 'package:academic_project/Utils/auth_service.dart';
 import 'package:academic_project/Utils/myColors.dart';
 import 'package:academic_project/Utils/widgets/slide_fade_in.dart';
 import 'package:flutter/material.dart';
@@ -21,12 +22,25 @@ class _AddLostAndFoundHomePageState extends State<AddLostAndFoundHomePage> {
   );
 
   final TextEditingController staffNameController = TextEditingController();
+  final TextEditingController titleController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController reportCentreController = TextEditingController();
+
+  String selectedStatus = "Lost";
+
+  @override
+  void initState() {
+    super.initState();
+    final auth = Get.find<AuthService>();
+    if (auth.currentName != null) {
+      staffNameController.text = auth.currentName!;
+    }
+  }
 
   @override
   void dispose() {
     staffNameController.dispose();
+    titleController.dispose();
     descriptionController.dispose();
     reportCentreController.dispose();
     super.dispose();
@@ -66,7 +80,21 @@ class _AddLostAndFoundHomePageState extends State<AddLostAndFoundHomePage> {
               ),
               const SizedBox(height: 15),
               SlideFadeIn(
+                delay: const Duration(milliseconds: 30),
+                child: _buildTextField(
+                  controller: titleController,
+                  hint: "Title",
+                  icon: Icons.title,
+                ),
+              ),
+              const SizedBox(height: 15),
+              SlideFadeIn(
                 delay: const Duration(milliseconds: 60),
+                child: _buildStatusSelector(),
+              ),
+              const SizedBox(height: 15),
+              SlideFadeIn(
+                delay: const Duration(milliseconds: 90),
                 child: _buildTextField(
                   controller: reportCentreController,
                   hint: "Report Centre",
@@ -75,7 +103,7 @@ class _AddLostAndFoundHomePageState extends State<AddLostAndFoundHomePage> {
               ),
               const SizedBox(height: 15),
               SlideFadeIn(
-                delay: const Duration(milliseconds: 90),
+                delay: const Duration(milliseconds: 120),
                 child: _buildTextField(
                   controller: descriptionController,
                   hint: "Description",
@@ -87,7 +115,7 @@ class _AddLostAndFoundHomePageState extends State<AddLostAndFoundHomePage> {
               Obx(() {
                 final file = controller.selectedImage.value;
                 return SlideFadeIn(
-                  delay: const Duration(milliseconds: 120),
+                  delay: const Duration(milliseconds: 150),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -135,10 +163,12 @@ class _AddLostAndFoundHomePageState extends State<AddLostAndFoundHomePage> {
                         : () {
                             if (_formKey.currentState!.validate()) {
                               controller.uploadLostAndFound(
+                                title: titleController.text.trim(),
                                 staffName: staffNameController.text.trim(),
                                 description: descriptionController.text.trim(),
                                 reportCentre: reportCentreController.text
                                     .trim(),
+                                status: selectedStatus,
                               );
                             }
                           },
@@ -159,6 +189,81 @@ class _AddLostAndFoundHomePageState extends State<AddLostAndFoundHomePage> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildStatusSelector() {
+    const statuses = ["Lost", "Found"];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: const Text(
+            "Status",
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: Colors.grey,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        Row(
+          children: statuses.map((status) {
+            final isSelected = selectedStatus == status;
+            final Color chipColor = status == "Lost"
+                ? const Color(0xFFE65100)
+                : const Color(0xFF2E7D32);
+            return Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: status == "Lost" ? 0 : 6,
+                  right: status == "Found" ? 0 : 6,
+                ),
+                child: GestureDetector(
+                  onTap: () => setState(() => selectedStatus = status),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? chipColor.withValues(alpha: 0.12)
+                          : MyColors.surface1,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isSelected ? chipColor : Colors.grey.shade300,
+                        width: isSelected ? 1.5 : 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (isSelected)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: Icon(
+                              Icons.check_circle,
+                              size: 16,
+                              color: chipColor,
+                            ),
+                          ),
+                        Text(
+                          status,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                            color: isSelected ? chipColor : Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 

@@ -46,7 +46,7 @@ class AddSubjectMaterialController extends GetxController {
   Future<void> uploadSubjectMaterial({
     required String staffName,
     required String department,
-    required String semester,
+    String? semester,
     required String year,
     required String subjectMaterialName,
     required String subjectCode,
